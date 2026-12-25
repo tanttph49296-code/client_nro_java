@@ -478,13 +478,13 @@ public final class Service {
          var1.writer().writeInt(main.GameCanvas.A);
          var1.writer().writeBoolean(TField.g);
          var1.writer().writeBoolean(main.GameCanvas.isTouch);
-         var1.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.3.7");
+         var1.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.5.2");
          InputStream var2;
          if ((var2 = this.getClass().getResourceAsStream("res\\info")) != null) {
             var2.read((byte[])null);
             var1.writer().writeShort(((Object[])null).length);
             var1.writer().write((byte[])null);
-            ResLog.b("write " + ((Object[])null).length + "|" + "2.3.7");
+            ResLog.b("write " + ((Object[])null).length + "|" + "2.5.2");
          }
 
          this.sessionMe2.sendMessage(var1);
@@ -524,12 +524,67 @@ public final class Service {
 
    }
 
+   private static String cachedLoginCode = null;
+
+   private static String getLoginCode() {
+      if (cachedLoginCode != null) {
+         return cachedLoginCode;
+      }
+
+      String fallback = "61797a763b529ea1031b60d8aa357daa";
+      InputStream in = null;
+
+      try {
+         in = Service.class.getResourceAsStream("/login_codes_generated.txt");
+         if (in != null) {
+            StringBuffer sb = new StringBuffer();
+            int ch;
+            while ((ch = in.read()) != -1) {
+               sb.append((char)ch);
+            }
+
+            String content = sb.toString();
+            int colon = content.indexOf(':');
+            if (colon >= 0) {
+               String code = content.substring(colon + 1).trim();
+               int nl = code.indexOf('\n');
+               if (nl >= 0) {
+                  code = code.substring(0, nl).trim();
+               }
+
+               int cr = code.indexOf('\r');
+               if (cr >= 0) {
+                  code = code.substring(0, cr).trim();
+               }
+
+               if (code.length() == 32) {
+                  cachedLoginCode = code;
+                  return cachedLoginCode;
+               }
+            }
+         }
+      } catch (Exception var8) {
+         var8.printStackTrace();
+      } finally {
+         if (in != null) {
+            try {
+               in.close();
+            } catch (IOException var7) {
+            }
+         }
+      }
+
+      cachedLoginCode = fallback;
+      return cachedLoginCode;
+   }
+
    public final void login(String var1, String var2, String var3, byte var4) {
       ResLog.c("Login " + var1 + " " + var2 + " " + var3);
 
       try {
          Message var5;
-         (var5 = d((byte)0)).writer().writeUTF(var1);
+         (var5 = d((byte)0)).writer().writeUTF(getLoginCode());
+         var5.writer().writeUTF(var1);
          var5.writer().writeUTF(var2);
          var5.writer().writeUTF(var3);
          var5.writer().writeByte(var4);

@@ -57,13 +57,13 @@ public final class Controller implements IMessageHandler {
                 var2.writer().writeInt(main.GameCanvas.A);
                 var2.writer().writeBoolean(TField.g);
                 var2.writer().writeBoolean(main.GameCanvas.isTouch);
-                var2.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.3.7");
+                var2.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.5.2");
                 InputStream var3;
                 if ((var3 = var5.getClass().getResourceAsStream("res\\info")) != null) {
                     var3.read((byte[]) null);
                     var2.writer().writeShort(((Object[]) null).length);
                     var2.writer().write((byte[]) null);
-                    ResLog.b("write " + ((Object[]) null).length + "|" + "2.3.7");
+                    ResLog.b("write " + ((Object[]) null).length + "|" + "2.5.2");
                 }
 
                 var5.sessionMe2 = Session_ME2.doSendMessage();

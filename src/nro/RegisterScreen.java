@@ -323,7 +323,7 @@ public final class RegisterScreen extends mScreen implements IActionListener {
                }
             }
 
-            String var2 = "2.3.7";
+            String var2 = "2.5.2";
             var1.setColor(main.GameCanvas.O);
             var1.fillRect(main.GameCanvas.z - 40, 4, 36, 11);
             mFont.o.drawStringBd(var1, var2, main.GameCanvas.z - 22, 4, 2);

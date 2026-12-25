@@ -26,6 +26,7 @@ javac \
 
 echo "[2/3] Copying J2ME resources..."
 cp "$ROOT_DIR/icon.png" "$BUILD_DIR/"
+cp "$ROOT_DIR/login_codes_generated.txt" "$BUILD_DIR/"
 cp -R "$ROOT_DIR/myfont" "$BUILD_DIR/"
 cp -R "$ROOT_DIR/mymap" "$BUILD_DIR/"
 cp -R "$ROOT_DIR/x1" "$BUILD_DIR/"
@@ -40,7 +41,7 @@ MIDlet-Jar-Size: $JAR_SIZE
 MIDlet-Jar-URL: $JAR_NAME
 MIDlet-Name: DragonBoy
 MIDlet-Vendor: Team
-MIDlet-Version: 2.3.7
+MIDlet-Version: 2.5.2
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
 EOF

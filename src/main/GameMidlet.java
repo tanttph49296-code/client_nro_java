@@ -12,7 +12,7 @@ public class GameMidlet extends MIDlet {
    public static int port = 14445;
    public static String c;
    public static int d;
-   public static int e = 237;
+   public static int e = 252;
    private static GameCanvas h;
    public static GameMidlet instance;
    private static boolean i;

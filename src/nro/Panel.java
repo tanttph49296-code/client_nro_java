@@ -4834,7 +4834,7 @@ public final class Panel implements IActionListener, IChatable {
    }
 
    private static void z(mGraphics var0) {
-      mFont.c.drawString(var0, mResources.an + " " + "2.3.7", 60, 4, 0, mFont.tahoma_7b_dark);
+      mFont.c.drawString(var0, mResources.an + " " + "2.5.2", 60, 4, 0, mFont.tahoma_7b_dark);
       mFont.n.drawString(var0, mResources.ao + ": " + Char.myCharz().cName, 60, 16, 0, mFont.o);
       String var1 = main.GameCanvas.loginScr.tfUser.getText().equals("") ? mResources.gh : main.GameCanvas.loginScr.tfUser.getText();
       mFont.n.drawString(var0, mResources.aq + " " + ServerListScreen.a[ServerListScreen.ipSelect] + ": " + var1, 60, 27, 0, mFont.o);

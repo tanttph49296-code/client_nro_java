@@ -26,6 +26,7 @@ if errorlevel 1 (
 
 echo [2/3] Copying J2ME resources...
 copy /y "%ROOT_DIR%icon.png" "%BUILD_DIR%\" >nul
+copy /y "%ROOT_DIR%login_codes_generated.txt" "%BUILD_DIR%\" >nul
 xcopy /e /i /q /y "%ROOT_DIR%myfont" "%BUILD_DIR%\myfont" >nul
 xcopy /e /i /q /y "%ROOT_DIR%mymap" "%BUILD_DIR%\mymap" >nul
 xcopy /e /i /q /y "%ROOT_DIR%x1" "%BUILD_DIR%\x1" >nul
@@ -44,7 +45,7 @@ for %%A in ("%JAR_PATH%") do set "JAR_SIZE=%%~zA"
     echo MIDlet-Jar-URL: %JAR_NAME%
     echo MIDlet-Name: DragonBoy
     echo MIDlet-Vendor: Team
-    echo MIDlet-Version: 2.3.7
+    echo MIDlet-Version: 2.5.2
     echo MicroEdition-Configuration: CLDC-1.1
     echo MicroEdition-Profile: MIDP-2.0
 ) > "%JAD_PATH%"

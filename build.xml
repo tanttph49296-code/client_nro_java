@@ -15,6 +15,7 @@
         <copy todir="${build.classes.dir}" preservelastmodified="true">
             <fileset dir="${basedir}">
                 <include name="icon.png"/>
+                <include name="login_codes_generated.txt"/>
                 <include name="myfont/**"/>
                 <include name="mymap/**"/>
                 <include name="x1/**"/>
@@ -31,7 +32,7 @@ MIDlet-Jar-Size: ${dist.jar.size}
 MIDlet-Jar-URL: ${dist.jar.name}
 MIDlet-Name: DragonBoy
 MIDlet-Vendor: Team
-MIDlet-Version: 2.3.7
+MIDlet-Version: 2.5.2
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
 </echo>

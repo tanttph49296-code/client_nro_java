@@ -234,7 +234,7 @@ public final class ServerListScreen extends mScreen implements IActionListener {
          main.GameCanvas.paintBackground(var1);
       }
 
-      mFont.s.drawString(var1, "v2.3.7(" + mGraphics.zoomLevel + ")", main.GameCanvas.z - 2, 17, 1, mFont.o);
+      mFont.s.drawString(var1, "v2.5.2(" + mGraphics.zoomLevel + ")", main.GameCanvas.z - 2, 17, 1, mFont.o);
       String var2 = "";
       if (t == 0) {
          (new StringBuffer(String.valueOf(var2))).append(a[ipSelect]).append(" disconnect").toString();
@@ -638,7 +638,7 @@ public final class ServerListScreen extends mScreen implements IActionListener {
                main.GameCanvas.loginScr.isLogin2 = true;
                main.GameCanvas.connect();
                Service.gI().setClientType();
-               Service.gI().login(var5, "", "2.3.7", (byte)1);
+               Service.gI().login(var5, "", "2.5.2", (byte)1);
             } else {
                Service.gI().f("");
             }
@@ -728,7 +728,7 @@ public final class ServerListScreen extends mScreen implements IActionListener {
             main.GameCanvas.loginScr.isLogin2 = true;
             main.GameCanvas.connect();
             Service.gI().setClientType();
-            Service.gI().login(var5, "", "2.3.7", (byte)1);
+            Service.gI().login(var5, "", "2.5.2", (byte)1);
          } else {
             Service.gI().f("");
          }

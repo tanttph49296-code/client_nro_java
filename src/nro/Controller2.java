@@ -487,7 +487,7 @@ public class Controller2 {
                 case -102:
                     if ((var89 = msg.reader().readByte()) != 0 && var89 == 1) {
                         main.GameCanvas.loginScr.isLogin2 = false;
-                        Service.gI().login(Rms.loadRMSString("acc"), Rms.loadRMSString("pass"), "2.3.7", (byte) 0);
+                        Service.gI().login(Rms.loadRMSString("acc"), Rms.loadRMSString("pass"), "2.5.2", (byte) 0);
                         return;
                     }
                     break;
@@ -497,7 +497,7 @@ public class Controller2 {
                     var110 = msg.reader().readUTF();
                     Rms.saveRMSString("userAo" + ServerListScreen.ipSelect, var110);
                     Service.gI().setClientType();
-                    Service.gI().login(var110, "", "2.3.7", (byte) 1);
+                    Service.gI().login(var110, "", "2.5.2", (byte) 1);
                     return;
                 case -100:
                     InfoDlg.hide();

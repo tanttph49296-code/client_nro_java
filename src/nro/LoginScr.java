@@ -186,7 +186,7 @@ public final class LoginScr extends mScreen implements IActionListener {
                GameCanvas.connect();
             }
 
-            Service.gI().login(acc, pass, "2.3.7", (byte)(this.isLogin2 ? 1 : 0));
+            Service.gI().login(acc, pass, "2.5.2", (byte)(this.isLogin2 ? 1 : 0));
             ResLog.c(this.getClass().getName() + " doLogin =" + acc);
             if (Session_ME2.Session_ME().connected) {
                GameCanvas.startWaitDlg();
@@ -332,7 +332,7 @@ public final class LoginScr extends mScreen implements IActionListener {
          var2 += 5;
       }
 
-      mFont.s.drawString(graphics, "v2.3.7", GameCanvas.z - 2, 17, 1, mFont.o);
+      mFont.s.drawString(graphics, "v2.5.2", GameCanvas.z - 2, 17, 1, mFont.o);
       if (mSystem.d == 1 && !GameCanvas.isTouch) {
          mFont.s.drawString(graphics, ServerListScreen.j, GameCanvas.z - 2, GameCanvas.A - 15, 1, mFont.o);
       } else {
@@ -481,7 +481,7 @@ public final class LoginScr extends mScreen implements IActionListener {
             GameCanvas.loginScr.isLogin2 = true;
             GameCanvas.connect();
             Service.gI().setClientType();
-            Service.gI().login(var8, "", "2.3.7", (byte)1);
+            Service.gI().login(var8, "", "2.5.2", (byte)1);
             return;
          }
 
@@ -601,7 +601,7 @@ public final class LoginScr extends mScreen implements IActionListener {
          String var10002 = this.tfPass.getText();
          String var10003 = Rms.loadRMSString("userAo" + ServerListScreen.ipSelect);
          Rms.loadRMSString("passAo");
-         var10000.requestRegister(var9, var10002, var10003, "2.3.7");
+         var10000.requestRegister(var9, var10002, var10003, "2.5.2");
          Rms.saveRMSString("acc", var9);
          Rms.saveRMSString("pass", this.tfPass.getText());
          break;
