@@ -5,6 +5,7 @@ import java.util.Vector;
 import javax.microedition.lcdui.Image;
 
 public class Char implements IMapObject {
+   public static short[] headFlyMove;
    public String xuStr;
    public String luongStr;
    public String luongKhoaStr;

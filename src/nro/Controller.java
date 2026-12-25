@@ -3721,11 +3721,13 @@ public final class Controller implements IMessageHandler {
                         }
                         break label5961;
                     case 12:
-                        if (msg.reader().readByte() == 0) {
-                            this.b(msg.reader(), true);
+                        try {
+                            if (msg.reader().readByte() == 0) {
+                                this.b(msg.reader(), true);
+                            }
+                        } catch (Exception var223) {
+                            var223.printStackTrace();
                         }
-                        LoginScr.h = false;
-                        main.GameCanvas.endDlg();
                         return;
                     default:
                         return;
@@ -4443,14 +4445,18 @@ public final class Controller implements IMessageHandler {
                                 this.b(var26, false);
                                 var26 = new DataInputStream(new ByteArrayInputStream(Rms.loadRMS("NRitem1")));
                                 this.b(var26, false);
-                                var26 = new DataInputStream(new ByteArrayInputStream(Rms.loadRMS("NRitem2")));
-                                this.b(var26, false);
                                 var26 = new DataInputStream(new ByteArrayInputStream(Rms.loadRMS("NRitem100")));
                                 this.b(var26, false);
                                 LoginScr.h = false;
                             } catch (Exception var15) {
                                 GameScr.an = -1;
                                 Service.gI().o();
+                            }
+
+                            try {
+                                DataInputStream var27 = new DataInputStream(new ByteArrayInputStream(Rms.loadRMS("NRitem101")));
+                                this.b(var27, false);
+                            } catch (Exception var14) {
                             }
                         }
 
@@ -5297,6 +5303,20 @@ public final class Controller implements IMessageHandler {
 
     }
 
+    static void readOk250() {
+        if (GameScr.ao == GameScr.vcData && GameScr.ap == GameScr.vcMap && GameScr.aq == GameScr.am && GameScr.ar == GameScr.an) {
+            GameScr.gI();
+            GameScr.k();
+            GameScr.gI();
+            GameScr.i();
+            GameScr.gI();
+            GameScr.j();
+            GameScr.gI();
+            GameScr.l();
+            Service.gI().p();
+        }
+    }
+
     private void b(DataInputStream var1, boolean var2) {
         try {
             var1.mark(1000000);
@@ -5310,8 +5330,19 @@ public final class Controller implements IMessageHandler {
                     GameScr.gI().iOptionTemplates[var7] = new ItemOptionTemplate();
                     GameScr.gI().iOptionTemplates[var7].name = var7;
                     GameScr.gI().iOptionTemplates[var7].type = var1.readUTF();
-                    GameScr.gI();
-                    var1.readByte();
+                    GameScr.gI().iOptionTemplates[var7].optType = var1.readByte();
+                }
+
+                try {
+                    short var13 = var1.readShort();
+                    for (int var14 = 0; var14 < var13; ++var14) {
+                        short var15 = var1.readShort();
+                        int var16 = var1.readUnsignedByte();
+                        if (var15 >= 0 && var15 < GameScr.gI().iOptionTemplates.length) {
+                            GameScr.gI().iOptionTemplates[var15].color = var16;
+                        }
+                    }
+                } catch (Exception var17) {
                 }
 
                 if (var2) {
@@ -5336,37 +5367,17 @@ public final class Controller implements IMessageHandler {
                         byte[] var10 = new byte[var1.available()];
                         var1.readFully(var10);
                         Rms.saveRMS("NRitem1", var10);
-                        return;
-                    }
-                } else if (var3 == 2) {
-                    var9 = var1.readShort();
-                    short var11 = var1.readShort();
-
-                    for (int var5 = var9; var5 < var11; ++var5) {
-                        ItemTemplates.add(new ItemTemplate((short) var5, var1.readByte(), var1.readByte(), var1.readUTF(), var1.readUTF(), var1.readByte(), var1.readInt(), var1.readShort(), var1.readShort(), var1.readBoolean()));
-                    }
-
-                    if (var2) {
-                        var1.reset();
-                        byte[] var12 = new byte[var1.available()];
-                        var1.readFully(var12);
-                        Rms.saveRMS("NRitem2", var12);
                         var8 = new byte[]{GameScr.an};
                         Rms.saveRMS("NRitemVersion", var8);
-                        LoginScr.h = false;
-                        if (GameScr.ao == GameScr.vcData && GameScr.ap == GameScr.vcMap && GameScr.aq == GameScr.am && GameScr.ar == GameScr.an) {
-                            GameScr.gI();
-                            GameScr.k();
-                            GameScr.gI();
-                            GameScr.i();
-                            GameScr.gI();
-                            GameScr.j();
-                            GameScr.gI();
-                            GameScr.l();
-                            Service.gI().p();
-                            return;
-                        }
                     }
+
+                    LoginScr.h = false;
+                    if (var2) {
+                        readOk250();
+                    }
+                    return;
+                } else if (var3 == 2) {
+                    return;
                 } else if (var3 == 100) {
                     Char.cS = c(var1);
                     if (var2) {
@@ -5374,6 +5385,22 @@ public final class Controller implements IMessageHandler {
                         var8 = new byte[var1.available()];
                         var1.readFully(var8);
                         Rms.saveRMS("NRitem100", var8);
+                        return;
+                    }
+                } else if (var3 == 101) {
+                    short var18 = var1.readShort();
+                    short[] var19 = new short[Math.max(0, var18)];
+
+                    for (int var20 = 0; var20 < var19.length; ++var20) {
+                        var19[var20] = var1.readShort();
+                    }
+
+                    Char.headFlyMove = var19;
+                    if (var2) {
+                        var1.reset();
+                        var8 = new byte[var1.available()];
+                        var1.readFully(var8);
+                        Rms.saveRMS("NRitem101", var8);
                         return;
                     }
                 }
