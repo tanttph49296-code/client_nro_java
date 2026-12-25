@@ -271,11 +271,11 @@ public final class Controller implements IMessageHandler {
                                 }
                             }
 
-                            Char.myPetz().cHP = msg.readInt();
-                            Char.myPetz().cHPFull = msg.readInt();
-                            Char.myPetz().cMP = msg.readInt();
-                            Char.myPetz().cMPFull = msg.readInt();
-                            Char.myPetz().cDamFull = msg.readInt();
+                            Char.myPetz().cHP = msg.readLongClamped();
+                            Char.myPetz().cHPFull = msg.readLongClamped();
+                            Char.myPetz().cMP = msg.readLongClamped();
+                            Char.myPetz().cMPFull = msg.readLongClamped();
+                            Char.myPetz().cDamFull = msg.readLongClamped();
                             Char.myPetz().cName = msg.reader().readUTF();
                             Char.myPetz().currStrLevel = msg.reader().readUTF();
                             Char.myPetz().cPower = msg.reader().readLong();
@@ -386,7 +386,7 @@ public final class Controller implements IMessageHandler {
                         if ((var244 = msg.reader().readByte()) == 0) {
                             var224 = msg.reader().readInt();
                             var7 = msg.reader().readShort();
-                            var8 = msg.readInt();
+                            var8 = msg.readLongClamped();
                             SoundMn.stopAll();
                             if (var224 == Char.myCharz().charID) {
                                 Char.myCharz().aR = new Mob(var224, false, false, false, false, false, var7, 1, var8, (byte) 0, var8, (short) (Char.myCharz().cx + (Char.myCharz().I == 1 ? 40 : -40)), (short) Char.myCharz().cy, (byte) 4, (byte) 0);
@@ -423,8 +423,8 @@ public final class Controller implements IMessageHandler {
                         if (var244 == 2) {
                             var224 = msg.reader().readInt();
                             var236 = msg.reader().readInt();
-                            var8 = msg.readInt();
-                            msg.readInt();
+                            var8 = msg.readLongClamped();
+                            msg.readLongClamped();
                             if (var224 == Char.myCharz().charID) {
                                 ResLog.c("mob dame= " + var8);
                                 if ((var274 = GameScr.findCharInMap(var236)) != null) {
@@ -458,8 +458,8 @@ public final class Controller implements IMessageHandler {
                         if (var244 == 3) {
                             var224 = msg.reader().readInt();
                             var236 = msg.reader().readInt();
-                            var8 = msg.readInt();
-                            var253 = msg.readInt();
+                            var8 = msg.readLongClamped();
+                            var253 = msg.readLongClamped();
                             if (Char.myCharz().charID == var224) {
                                 var274 = Char.myCharz();
                             } else {
@@ -490,8 +490,8 @@ public final class Controller implements IMessageHandler {
                             var224 = msg.reader().readInt();
                             var241 = msg.reader().readByte();
                             var8 = msg.reader().readInt();
-                            var253 = msg.readInt();
-                            var254 = msg.readInt();
+                            var253 = msg.readLongClamped();
+                            var254 = msg.readLongClamped();
                             if (var224 == Char.myCharz().charID) {
                                 var263 = Char.myCharz();
                             } else {
@@ -1402,7 +1402,7 @@ public final class Controller implements IMessageHandler {
                                 int var370;
                                 if (var138 == Char.myCharz().charID) {
                                     var91 = Char.myCharz();
-                                    var370 = msg.readInt();
+                                    var370 = msg.readLongClamped();
                                     var91.af = msg.reader().readBoolean();
                                     if (var91.af) {
                                         Char.bH = true;
@@ -1420,7 +1420,7 @@ public final class Controller implements IMessageHandler {
                                         return;
                                     }
 
-                                    var370 = msg.readInt();
+                                    var370 = msg.readLongClamped();
                                     var91.af = msg.reader().readBoolean();
                                     var141 = msg.reader().readBoolean();
                                     var91.ae = var141;
@@ -2006,16 +2006,16 @@ public final class Controller implements IMessageHandler {
                         Char.myCharz().cr = msg.readInt();
                         Char.myCharz().cs = msg.readInt();
                         Char.myCharz().cq = msg.reader().readInt();
-                        Char.myCharz().cHPFull = msg.readInt();
-                        Char.myCharz().cMPFull = msg.readInt();
-                        Char.myCharz().cHP = msg.readInt();
-                        Char.myCharz().cMP = msg.readInt();
+                        Char.myCharz().cHPFull = msg.readLongClamped();
+                        Char.myCharz().cMPFull = msg.readLongClamped();
+                        Char.myCharz().cHP = msg.readLongClamped();
+                        Char.myCharz().cMP = msg.readLongClamped();
                         Char.myCharz().O = msg.reader().readByte();
                         Char.myCharz().hpFrom1000TiemNang = msg.reader().readByte();
                         Char.myCharz().mpFrom1000TiemNang = msg.reader().readByte();
                         Char.myCharz().damFrom1000TiemNang = msg.reader().readByte();
-                        Char.myCharz().cDamFull = msg.reader().readInt();
-                        Char.myCharz().cDefull = msg.reader().readInt();
+                        Char.myCharz().cDamFull = msg.readLongClamped();
+                        Char.myCharz().cDefull = msg.readLongClamped();
                         Char.myCharz().cCriticalFull = msg.reader().readByte();
                         Char.myCharz().cTiemNang = msg.reader().readLong();
                         Char.myCharz().cB = msg.reader().readShort();
@@ -2913,8 +2913,8 @@ public final class Controller implements IMessageHandler {
                         byte var335;
                         if ((var92 = msg.reader().readInt()) == Char.myCharz().charID) {
                             var333 = false;
-                            (var91 = Char.myCharz()).cHP = msg.readInt();
-                            if ((var334 = msg.readInt()) != 0) {
+                            (var91 = Char.myCharz()).cHP = msg.readLongClamped();
+                            if ((var334 = msg.readLongClamped()) != 0) {
                                 var91.K();
                             }
 
@@ -2939,9 +2939,9 @@ public final class Controller implements IMessageHandler {
                                 return;
                             }
 
-                            var91.cHP = msg.readInt();
+                            var91.cHP = msg.readLongClamped();
                             var333 = false;
-                            if ((var334 = msg.readInt()) != 0) {
+                            if ((var334 = msg.readLongClamped()) != 0) {
                                 var91.K();
                             }
 
@@ -3303,7 +3303,7 @@ public final class Controller implements IMessageHandler {
                         var269.k();
 
                         try {
-                            var11 = msg.readInt();
+                            var11 = msg.readLongClamped();
                             if (msg.reader().readBoolean()) {
                                 GameScr.a("-" + var11, var269.x, var269.y - var269.w, 0, -2, 3);
                             } else {
@@ -3340,10 +3340,10 @@ public final class Controller implements IMessageHandler {
                         if (var269 != null) {
                             Char.myCharz().af = false;
                             Char.bH = false;
-                            var11 = msg.readInt();
+                            var11 = msg.readLongClamped();
 
                             try {
-                                var12 = msg.readInt();
+                                var12 = msg.readLongClamped();
                             } catch (Exception var187) {
                                 var12 = 0;
                             }
@@ -3373,11 +3373,11 @@ public final class Controller implements IMessageHandler {
                         }
 
                         if ((var295 = GameScr.findCharInMap(msg.reader().readInt())) != null) {
-                            var11 = msg.readInt();
+                            var11 = msg.readLongClamped();
                             var269.E = var295.cHP - var11;
 
                             try {
-                                var295.cMP = msg.readInt();
+                                var295.cMP = msg.readLongClamped();
                             } catch (Exception var185) {
                             }
 
@@ -3403,9 +3403,9 @@ public final class Controller implements IMessageHandler {
                             return;
                         }
 
-                        var269.k = msg.readInt();
+                        var269.k = msg.readLongClamped();
                         var269.A();
-                        if ((var11 = msg.readInt()) != 1) {
+                        if ((var11 = msg.readLongClamped()) != 1) {
                             if (var11 > 1) {
                                 var269.d();
                             }
@@ -3628,7 +3628,7 @@ public final class Controller implements IMessageHandler {
                             var224 = msg.reader().readInt();
                             short var297 = msg.reader().readShort();
                             var229 = msg.reader().readShort();
-                            var233 = msg.readInt();
+                            var233 = msg.readLongClamped();
                             Char var281;
                             if ((var281 = GameScr.findCharInMap(var224)) != null) {
                                 var281.cx = var297;
@@ -3826,7 +3826,7 @@ public final class Controller implements IMessageHandler {
 
     private static void createMap(DataInputStream stream) throws IOException {
         GameScr.vcMap = stream.readByte();
-        TileMap.mapNames = new String[stream.readUnsignedByte()];
+        TileMap.mapNames = new String[stream.readShort()];
 
         for (int var1 = 0; var1 < TileMap.mapNames.length; ++var1) {
             TileMap.mapNames[var1] = stream.readUTF();
@@ -3853,16 +3853,17 @@ public final class Controller implements IMessageHandler {
             }
         }
 
-        Mob.arrMobTemplate = new MobTemplate[stream.readByte()];
+        Mob.arrMobTemplate = new MobTemplate[stream.readShort()];
 
-        for (b = 0; b < Mob.arrMobTemplate.length; ++b) {
-            Mob.arrMobTemplate[b] = new MobTemplate();
-            Mob.arrMobTemplate[b].mobTemplateId = stream.readByte();
-            Mob.arrMobTemplate[b].type = stream.readUTF();
-            Mob.arrMobTemplate[b].name = stream.readInt();
-            Mob.arrMobTemplate[b].hp = stream.readByte();
-            Mob.arrMobTemplate[b].rangeMove = stream.readByte();
-            Mob.arrMobTemplate[b].dartType = stream.readByte();
+        for (int m = 0; m < Mob.arrMobTemplate.length; ++m) {
+            Mob.arrMobTemplate[m] = new MobTemplate();
+            Mob.arrMobTemplate[m].mobTemplateId = stream.readByte();
+            Mob.arrMobTemplate[m].type = stream.readUTF();
+            long mobHp = stream.readLong();
+            Mob.arrMobTemplate[m].name = mobHp > 2147483647L ? Integer.MAX_VALUE : (int) mobHp;
+            Mob.arrMobTemplate[m].hp = stream.readByte();
+            Mob.arrMobTemplate[m].rangeMove = stream.readByte();
+            Mob.arrMobTemplate[m].dartType = stream.readByte();
         }
 
     }
@@ -4061,10 +4062,10 @@ public final class Controller implements IMessageHandler {
 
             for (byte var13 = 0; var13 < var2; ++var13) {
                 Mob var4;
-                (var4 = new Mob(var13, var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readByte(), var1.reader().readByte(), var1.reader().readInt(), var1.reader().readByte(), var1.reader().readInt(), var1.reader().readShort(), var1.reader().readShort(), var1.reader().readByte(), var1.reader().readByte())).P = var4.x;
+                (var4 = new Mob(var13, var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readBoolean(), var1.reader().readShort(), var1.reader().readByte(), var1.readLongClamped(), var1.reader().readByte(), var1.readLongClamped(), var1.reader().readShort(), var1.reader().readShort(), var1.reader().readByte(), var1.reader().readByte())).P = var4.x;
                 var4.Q = var4.y;
                 var4.I = var1.reader().readBoolean();
-                if (Mob.arrMobTemplate[var4.C].mobTemplateId != 0) {
+                if (Mob.arrMobTemplate != null && var4.C >= 0 && var4.C < Mob.arrMobTemplate.length && Mob.arrMobTemplate[var4.C].mobTemplateId != 0) {
                     if (var13 % 3 == 0) {
                         var4.o = -1;
                     } else {
@@ -4908,8 +4909,8 @@ public final class Controller implements IMessageHandler {
                 case 4:
                     Char.myCharz().gold = var1.reader().readLong();
                     Char.myCharz().gem = var1.reader().readInt();
-                    Char.myCharz().cHP = var1.readInt();
-                    Char.myCharz().cMP = var1.readInt();
+                    Char.myCharz().cHP = var1.readLongClamped();
+                    Char.myCharz().cMP = var1.readLongClamped();
                     Char.myCharz().ruby = var1.reader().readInt();
                     Char.myCharz().xuStr = mSystem.numberTostring(Char.myCharz().gold);
                     Char.myCharz().luongStr = mSystem.numberTostring((long) Char.myCharz().gem);
@@ -4917,7 +4918,7 @@ public final class Controller implements IMessageHandler {
                     return;
                 case 5:
                     var45 = Char.myCharz().cHP;
-                    Char.myCharz().cHP = var1.readInt();
+                    Char.myCharz().cHP = var1.readLongClamped();
                     ResLog.c("hpgoc  =" + Char.myCharz().cr + " hp full= " + Char.myCharz().cHPFull);
                     if (Char.myCharz().cHP > var45 && Char.myCharz().cTypePk != 4) {
                         GameScr.a("+" + (Char.myCharz().cHP - var45) + " " + mResources.eU, Char.myCharz().cx, Char.myCharz().cy - Char.myCharz().al - 20, 0, -1, 9);
@@ -4936,7 +4937,7 @@ public final class Controller implements IMessageHandler {
                     return;
                 case 6:
                     var49 = Char.myCharz().cMP;
-                    Char.myCharz().cMP = var1.readInt();
+                    Char.myCharz().cMP = var1.readLongClamped();
                     if (Char.myCharz().cMP > var49) {
                         GameScr.a("+" + (Char.myCharz().cMP - var49) + " " + mResources.eV, Char.myCharz().cx, Char.myCharz().cy - Char.myCharz().al - 23, 0, -2, 10);
                         SoundMn.stopAll();
@@ -4992,16 +4993,16 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     return;
                 case 10:
                     if ((var44 = GameScr.findCharInMap(var1.reader().readInt())) == null) {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     var44.eff5BuffHp = var1.reader().readShort();
                     var44.eff5BuffMp = var1.reader().readShort();
                     var44.bY = var1.reader().readShort();
@@ -5015,8 +5016,8 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     var44.eff5BuffHp = var1.reader().readShort();
                     var44.eff5BuffMp = var1.reader().readShort();
                     var44.body = var1.reader().readShort();
@@ -5030,8 +5031,8 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     var44.eff5BuffHp = var1.reader().readShort();
                     var44.eff5BuffMp = var1.reader().readShort();
                     var44.leg = var1.reader().readShort();
@@ -5051,8 +5052,8 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     var44.eff5BuffHp = var1.reader().readShort();
                     var44.eff5BuffMp = var1.reader().readShort();
                     return;
@@ -5061,7 +5062,7 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
                     if ((var42 = var1.reader().readByte()) == 1) {
                         ServerEffect.a(11, (Char) var44, 5);
                         ServerEffect.a(104, (Char) var44, 4);
@@ -5072,7 +5073,7 @@ public final class Controller implements IMessageHandler {
                     }
 
                     try {
-                        var44.cHPFull = var1.readInt();
+                        var44.cHPFull = var1.readLongClamped();
                     } catch (Exception var24) {
                     }
 
@@ -5082,8 +5083,8 @@ public final class Controller implements IMessageHandler {
                         return;
                     }
 
-                    var44.cHP = var1.readInt();
-                    var44.cHPFull = var1.readInt();
+                    var44.cHP = var1.readLongClamped();
+                    var44.cHPFull = var1.readLongClamped();
                     var44.cx = var1.reader().readShort();
                     var44.cy = var1.reader().readShort();
                     var44.statusMe = 1;
@@ -5235,13 +5236,13 @@ public final class Controller implements IMessageHandler {
             var0.cgender = var1.reader().readByte();
             var0.head = var1.reader().readShort();
             var0.cName = var1.reader().readUTF();
-            var0.cHP = var1.readInt();
+            var0.cHP = var1.readLongClamped();
             var0.cR = var0.cHP;
             if (var0.cHP == 0) {
                 var0.statusMe = 14;
             }
 
-            var0.cHPFull = var1.readInt();
+            var0.cHPFull = var1.readLongClamped();
             if (var0.cy >= TileMap.d - 100) {
                 var0.bq = true;
             }

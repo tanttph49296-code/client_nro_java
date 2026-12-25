@@ -31,6 +31,17 @@ public class Message {
         return this.read.readInt();
     }
 
+    public int readLongClamped() throws IOException {
+        long v = this.read.readLong();
+        if (v > 2147483647L) {
+            return Integer.MAX_VALUE;
+        }
+        if (v < -2147483648L) {
+            return Integer.MIN_VALUE;
+        }
+        return (int) v;
+    }
+
     public DataInputStream reader() {
         return this.read;
     }
