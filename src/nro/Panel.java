@@ -3913,8 +3913,25 @@ public final class Panel implements IActionListener, IChatable {
             }
 
             if (GameScr.gI().X[var4] != null) {
-               mFont.o.drawStringBd(var1, GameScr.gI().X[var4] + "(Top " + GameScr.gI().V[var4] + ")", var5 + var7 - 2, var6 + 1, 1);
-               mFont.o.drawStringBd(var1, GameScr.gI().Y[var4] + "(Top " + GameScr.gI().W[var4] + ")", var5 + var7 - 2, var6 + 11, 1);
+               mFont.o.drawStringBd(var1, GameScr.gI().X[var4] + "(Top " + GameScr.gI().V[var4] + ")", var5 + var7 - 40, var6 + 1, 1);
+               mFont.o.drawStringBd(var1, GameScr.gI().Y[var4] + "(Top " + GameScr.gI().W[var4] + ")", var5 + var7 - 40, var6 + 11, 1);
+            }
+
+            if (var2[var4] != -1) {
+               int btnW = 34;
+               int btnH = var8 - 4;
+               int btnX = var5 + var7 - btnW - 3;
+               int btnY = var6 + 2;
+               boolean isAutoThis = ModAFK.isAutoZoneActive(var4);
+               var1.setColor(isAutoThis ? 1995575 : 8085051);
+               var1.fillRect(btnX, btnY, btnW, btnH);
+               var1.setColor(isAutoThis ? 39168 : 13218958);
+               var1.fillRect(btnX + 1, btnY + 1, btnW - 2, btnH - 2);
+               if (isAutoThis) {
+                  mFont.s.drawStringBd(var1, "Hủy", btnX + btnW / 2, btnY + 3, 2);
+               } else {
+                  mFont.tahoma_7b_dark.drawStringBd(var1, "Auto", btnX + btnW / 2, btnY + 3, 2);
+               }
             }
          }
       }
@@ -6582,6 +6599,11 @@ public final class Panel implements IActionListener, IChatable {
 
    private void an() {
       if (this.aj != -1) {
+         if (this.z == 3 && main.GameCanvas.isTouch && main.GameCanvas.o >= this.ad + this.af - 40 && main.GameCanvas.o <= this.ad + this.af) {
+            ModAFK.toggleAutoZone(this.aj);
+            main.GameCanvas.panel.A();
+            return;
+         }
          ResLog.c("FIRE ZONE");
          this.cH = true;
          main.GameCanvas.panel.A();

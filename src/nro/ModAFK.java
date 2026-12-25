@@ -11,6 +11,8 @@ public final class ModAFK {
    public static boolean autoChat = false;
    public static String autoChatText = "";
    public static boolean showInfoHud = true;
+   public static int autoZoneTarget = -1;
+   public static int autoZoneMapId = -1;
 
    private static boolean configLoaded = false;
    private static int savedMapId = -1;
@@ -19,6 +21,7 @@ public final class ModAFK {
 
    private static long nextLoginAttempt = 0L;
    private static long nextZoneRecall = 0L;
+   private static long nextAutoZoneTry = 0L;
    private static long nextBeanCheck = 0L;
    private static long nextHarvestCheck = 0L;
    private static long nextClanBeanCheck = 0L;
@@ -43,6 +46,35 @@ public final class ModAFK {
    private static final short[] PORATA_IDS = new short[]{921, 454};
 
    private ModAFK() {
+   }
+
+   public static boolean isAutoZoneActive(int zoneId) {
+      return autoZoneTarget >= 0 && autoZoneTarget == zoneId && autoZoneMapId == TileMap.l;
+   }
+
+   public static void toggleAutoZone(int zoneId) {
+      if (zoneId < 0) {
+         return;
+      }
+      if (isAutoZoneActive(zoneId)) {
+         stopAutoZone();
+         ModMenu.notify("Đã hủy Auto vào khu " + zoneId);
+         return;
+      }
+      if (TileMap.n == zoneId) {
+         stopAutoZone();
+         ModMenu.notify("Bạn đang ở khu " + zoneId + " rồi");
+         return;
+      }
+      autoZoneTarget = zoneId;
+      autoZoneMapId = TileMap.l;
+      nextAutoZoneTry = 0L;
+      ModMenu.notify("Auto vào khu " + zoneId + ": BẬT");
+   }
+
+   public static void stopAutoZone() {
+      autoZoneTarget = -1;
+      autoZoneMapId = -1;
    }
 
    public static void loadConfigOnce() {
@@ -109,6 +141,9 @@ public final class ModAFK {
       String mapName = TileMap.k != null && TileMap.k.length() > 0 ? TileMap.k : ("Map " + TileMap.l);
       int players = GameScr.vCharInMap != null ? GameScr.vCharInMap.size() + 1 : 1;
       String zoneLine = mapName + " [K" + TileMap.n + " | " + players + "ng]";
+      if (autoZoneTarget >= 0 && autoZoneMapId == TileMap.l) {
+         zoneLine = zoneLine + " -> Auto K" + autoZoneTarget;
+      }
       mFont.s.drawString(g, zoneLine, 5, y, 0, mFont.o);
 
       if (me.havePet && Char.myPetz() != null) {
@@ -178,6 +213,20 @@ public final class ModAFK {
 
       long now = System.currentTimeMillis();
 
+      // Auto Change Zone (spam enter target zone until entered or map changed)
+      if (autoZoneTarget >= 0) {
+         if (TileMap.l != autoZoneMapId) {
+            stopAutoZone();
+         } else if (TileMap.n == autoZoneTarget) {
+            int entered = autoZoneTarget;
+            stopAutoZone();
+            ModMenu.notify("Đã vào khu " + entered + "!");
+         } else if (now >= nextAutoZoneTry && !InfoDlg.b) {
+            Service.gI().f(autoZoneTarget);
+            nextAutoZoneTry = now + 1800L;
+         }
+      }
+
       // Track current map & zone; recall zone after reconnect
       if (TileMap.l >= 0 && TileMap.n >= 0) {
          if (needZoneRecall && autoLogin) {
@@ -212,8 +261,8 @@ public final class ModAFK {
          updateBeanPro(me, now);
       }
 
-      // Auto Buff Skills
-      if (autoBuff && now >= nextBuffCheck) {
+      // Auto Buff Skills (do not interrupt active Tái tạo năng lượng charge)
+      if (autoBuff && !me.bl && now >= nextBuffCheck) {
          updateBuffSkills(me, now);
          nextBuffCheck = now + 1500L;
       }
@@ -225,7 +274,7 @@ public final class ModAFK {
       }
 
       // Auto Fusion (Porata)
-      if (autoFusion && !me.isNhapThe && now >= nextFusionCheck) {
+      if (autoFusion && !me.isNhapThe && !me.bl && now >= nextFusionCheck) {
          if (usePorata(me)) {
             nextFusionCheck = now + 10000L;
          } else {
@@ -239,8 +288,8 @@ public final class ModAFK {
          nextAutoChat = now + 15000L;
       }
 
-      // Anti-AFK micro move
-      if (antiAfk && now >= nextAntiAfk) {
+      // Anti-AFK micro move (never interrupt Tái tạo năng lượng)
+      if (antiAfk && !me.bl && now >= nextAntiAfk) {
          if (!AutoTs.isEnabled() && me.bP == null && me.statusMe == 1) {
             me.cx += antiAfkDir * 4;
             antiAfkDir = -antiAfkDir;
@@ -292,6 +341,9 @@ public final class ModAFK {
    }
 
    private static void updateBuffSkills(Char me, long now) {
+      if (me.bl) {
+         return;
+      }
       Skill[] bar = main.GameCanvas.isTouch ? GameScr.aP : GameScr.aO;
       if (bar == null) {
          return;
@@ -305,9 +357,9 @@ public final class ModAFK {
          int id = sk.template.id;
          boolean wantCast = false;
          if (id == 8) {
-            // Tái tạo năng lượng when HP or MP < 60%
-            if ((me.cHPFull > 0 && me.cHP < me.cHPFull * 3 / 5)
-               || (me.cMPFull > 0 && me.cMP < me.cMPFull * 3 / 5)) {
+            // Tái tạo năng lượng when HP or MP < 40%
+            if ((me.cHPFull > 0 && me.cHP < me.cHPFull * 2 / 5)
+               || (me.cMPFull > 0 && me.cMP < me.cMPFull * 2 / 5)) {
                wantCast = true;
             }
          } else if (id == 19 || id == 13 || id == 21) {

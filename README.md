@@ -15,21 +15,22 @@ Bạn có thể tải nhanh bản build mới nhất tại mục **[Releases](ht
 ## Tính năng hiện có
 
 - **Nền tảng**: Client Java tương thích giao thức **v2.5.2** (`MIDlet-Name: DragonBoy`, `MIDlet-Version: 2.5.2`, entry point `main.GameMidlet`).
-- **Menu Mod trực quan**: Mở bằng nút **Chức năng Mod** ngay đầu tab **Chức Năng** trong game (hoặc chat `mod` / `/mod`), tự động lưu cấu hình vào RMS.
+- **Menu Mod 2 cấp trực quan**: Mở bằng nút **Chức năng Mod** ngay đầu tab **Chức Năng** (hoặc chat `mod`), chia thành 4 nhóm gọn gàng (*Auto Farm & Nhặt*, *Treo máy & Sống sót*, *Boss & Đổi khu*, *Tiện ích & Giao diện*), hỗ trợ chọn quái đang chỉ định bằng 1 bấm, ô nhập liệu trực quan cho Đổi khu / Auto Chat và tự lưu cấu hình vào RMS.
+- **Nút `Auto` đổi khu ngay trong bảng Chọn khu vực**: Bấm nút `Auto` bên phải từng dòng khu để tự động spam vào khu đó (kể cả khu đầy `15/15`) cho đến khi vào được thì tự dừng; bấm `Hủy` để tắt bất cứ lúc nào.
 - **Auto Tàn Sát (`AutoTs`), Đánh Tại Chỗ (`ak`) & Auto Nhặt (`nhat`)**:
   - Tự động ăn đậu thần, nhặt vật phẩm rơi gần (trong 120px), di chuyển từng bước an toàn (tránh giật/kick) và tung chiêu thức khả dụng.
-  - Hỗ trợ **lọc quái theo ID** (`ts mob <id>` / `ts mob all`), đứng yên tự đánh (`ak`), và **Auto Nhặt độc lập** (`nhat`).
-  - Tự tạm dừng khi mở khung chat (`0` / `Enter`) để gõ lệnh hoặc nhắn tin mượt mà khi đang auto.
+  - **Thông minh với Tái tạo năng lượng**: Tự động dừng đánh/di chuyển khi đang gồng Tái tạo cho đến khi hết thời gian hoặc đầy cả HP & MP mới đánh tiếp (tự ngắt gồng ngay khi đầy để tiết kiệm thời gian).
+  - Hỗ trợ **lọc quái theo ID / quái đang chọn**, đứng yên tự đánh (`ak`), **Auto Nhặt độc lập** (`nhat`) và tự tạm dừng khi mở khung chat (`0` / `Enter`).
 - **Auto Login & Tự về lại khu cũ (`autologin` / `al`)**: Tự động đăng nhập lại sau khi mất kết nối / bảo trì và tự chuyển lại đúng khu vừa treo.
 - **Auto Đậu Thần Pro (`dau`)**: Tự ăn đậu cho bản thân + đệ tử (kể cả khi đệ kêu đói/sắp chết), tự thu hoạch cây đậu ở nhà và tự xin đậu bang hội khi hết đậu.
 - **Auto Hồi Sinh / Về Nhà (`hs`)**: Tự động về nhà khi nhân vật chết để tránh đứng màn hình chết.
-- **Auto Buff Kỹ Năng (`buff`)**: Tự động kích hoạt Tái tạo năng lượng (khi HP/MP < 35%), Khiên năng lượng, Biến khỉ và Huýt sáo khi hồi chiêu.
+- **Auto Buff Kỹ Năng (`buff`)**: Tự động kích hoạt Tái tạo năng lượng (khi HP/MP < 40%), Khiên năng lượng, Biến khỉ và Huýt sáo khi hồi chiêu.
 - **Auto Dùng Item Buff (`item`)**: Tự động dùng lại Cuồng nộ, Bổ huyết, Bổ khí, Giáp xên, Ẩn danh (thường & siêu cấp) và Máy dò capsule khi hết hiệu lực.
 - **Auto Hợp Thể Porata (`ht`)**: Tự động dùng Bông tai Porata (cấp 1/2) hoặc hợp thể nhanh bằng `ht now`.
 - **HUD Thông Tin Map/Khu & Đệ Tử (`info` / `pet`)**: Hiển thị tên map, khu hiện tại, số người trong khu và HP/TN/thể lực đệ tử trực tiếp trên màn hình.
 - **Auto Chat định kỳ (`chat <nội dung>`)**: Tự động gửi tin nhắn mỗi 15 giây (tắt bằng `chat off`).
 - **Thông Báo & Dò Boss (`boss`, `doboss`)**: Bắt thông báo Boss xuất hiện, hiển thị bảng Boss gọn ở góc trên bên phải và hỗ trợ tự động nhảy khu 0–14 để dò Boss.
-- **Tiện ích treo máy**: Chuyển khu nhanh (`k <số>`), Xóa nền giảm lag (`xbg`), Chống AFK (`afk`), tối ưu 30 FPS ổn định.
+- **Tiện ích treo máy**: Chuyển khu nhanh (`k <số>`), Auto vào khu (`akhu <số>`), Xóa nền giảm lag (`xbg`), Chống AFK (`afk`), tối ưu 30 FPS ổn định.
 
 ### Lệnh chat trong game
 
@@ -37,7 +38,7 @@ Nhập trực tiếp vào khung chat để điều khiển (hoặc mở tab **Ch
 
 | Lệnh | Chức năng |
 | --- | --- |
-| `mod` hoặc `/mod` | Mở **Menu Mod** trực quan trong game |
+| `mod` hoặc `/mod` | Mở **Menu Mod 2 cấp** trực quan trong game |
 | `ts` / `ts on` / `ts off` | Bật / tắt Auto Tàn Sát |
 | `ts mob <id>` / `ts mob all` | Lọc chỉ đánh quái theo template ID / đánh tất cả |
 | `ak` | Bật / tắt Auto đánh tại chỗ (không di chuyển) |
@@ -53,6 +54,7 @@ Nhập trực tiếp vào khung chat để điều khiển (hoặc mở tab **Ch
 | `boss` | Bật / tắt bảng theo dõi Boss ở góc trên phải |
 | `doboss` | Bật / tắt tự động nhảy khu 0–14 dò Boss trong map |
 | `k <số>` (vd: `k 5`) | Chuyển nhanh sang khu `<số>` |
+| `akhu <số>` / `akhu off` | Bật / hủy Auto spam vào khu `<số>` |
 | `xbg` | Bật / tắt Xóa nền & hiệu ứng (giảm lag khi treo nhiều acc) |
 | `afk` | Bật / tắt Chống AFK |
 | `help` | Hiển thị tóm tắt lệnh trong game |

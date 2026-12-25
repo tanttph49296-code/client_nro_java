@@ -53,7 +53,33 @@ public final class AutoTs {
    }
 
    public static boolean isSkillReady(Char me, Skill skill, long now) {
-      return usable(me, skill, now);
+      if (skill == null || skill.template == null) {
+         return false;
+      }
+
+      if (skill.f > 0L && now - skill.f < (long)skill.e) {
+         return false;
+      }
+
+      if (skill.template.d == 1) {
+         if (me.cMP < me.cMPFull * skill.i / 100) {
+            return false;
+         }
+      } else if (skill.template.d != 2 && me.cMP < skill.i) {
+         return false;
+      }
+
+      return skill.template.maxPoint <= 0 || skill.point != 0;
+   }
+
+   public static String getMobNameById(int templateId) {
+      if (Mob.arrMobTemplate != null && templateId >= 0 && templateId < Mob.arrMobTemplate.length) {
+         MobTemplate t = Mob.arrMobTemplate[templateId];
+         if (t != null && t.type != null && t.type.length() > 0) {
+            return t.type;
+         }
+      }
+      return "ID " + templateId;
    }
 
    public static void update() {
@@ -63,6 +89,18 @@ public final class AutoTs {
 
       Char me = Char.myCharz();
       long now = System.currentTimeMillis();
+
+      // Wait for Tái tạo năng lượng (me.bl) to finish or fill HP & MP before attacking/moving
+      if (me.bl) {
+         boolean hpFull = me.cHPFull <= 0 || me.cHP >= me.cHPFull;
+         boolean mpFull = me.cMPFull <= 0 || me.cMP >= me.cMPFull;
+         if (hpFull && mpFull) {
+            Service.gI().c((byte)3);
+            me.bl = false;
+         } else {
+            return;
+         }
+      }
 
       if ((enabled || autoPick) && now >= nextPick) {
          ItemMap item = nearestItem(me);
@@ -227,7 +265,10 @@ public final class AutoTs {
       if (ModBoss.autoScanBoss) {
          appendTag(sb, "DòBoss");
       }
-      if (System.currentTimeMillis() - lastBean < 2000L) {
+      Char me = Char.myCharz();
+      if (me != null && me.bl) {
+         appendTag(sb, "Đang tái tạo...");
+      } else if (System.currentTimeMillis() - lastBean < 2000L) {
          appendTag(sb, "ăn đậu");
       }
 
@@ -398,22 +439,13 @@ public final class AutoTs {
       }
 
       int id = skill.template.id;
-      if (id == 10 || id == 11 || id == 14 || id == 23 || id == 7) {
+      // Exclude recovery/buff/special skills from normal attack rotation:
+      // 6=Trị thương, 7=Kame/special, 8=Tái tạo, 10=Quả cầu, 11=Makankosappo,
+      // 13=Biến khỉ, 14=Tự sát, 19=Khiên, 21=Huýt sáo, 23=Trói
+      if (id == 6 || id == 7 || id == 8 || id == 10 || id == 11 || id == 13 || id == 14 || id == 19 || id == 21 || id == 23) {
          return false;
       }
 
-      if (skill.f > 0L && now - skill.f < (long)skill.e) {
-         return false;
-      }
-
-      if (skill.template.d == 1) {
-         if (me.cMP < me.cMPFull * skill.i / 100) {
-            return false;
-         }
-      } else if (skill.template.d != 2 && me.cMP < skill.i) {
-         return false;
-      }
-
-      return skill.template.maxPoint <= 0 || skill.point != 0;
+      return isSkillReady(me, skill, now);
    }
 }
