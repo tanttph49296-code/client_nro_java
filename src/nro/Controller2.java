@@ -427,8 +427,8 @@ public class Controller2 {
                                     var119.itemOption = new ItemOption[var124];
 
                                     for (var116 = 0; var116 < var119.itemOption.length; ++var116) {
-                                        int var129 = msg.reader().readUnsignedByte();
-                                        int var130 = msg.reader().readUnsignedShort();
+                                        int var129 = msg.reader().readShort();
+                                        int var130 = msg.reader().readInt();
                                         if (var129 != -1) {
                                             var119.itemOption[var116] = new ItemOption(var129, var130);
                                         }
@@ -531,8 +531,8 @@ public class Controller2 {
                                 Char.myCharz().aJ[var4][var116].itemOption = new ItemOption[var65];
 
                                 for (int var66 = 0; var66 < Char.myCharz().aJ[var4][var116].itemOption.length; ++var66) {
-                                    int var67 = msg.reader().readUnsignedByte();
-                                    int var68 = msg.reader().readUnsignedShort();
+                                    int var67 = msg.reader().readShort();
+                                    int var68 = msg.reader().readInt();
                                     if (var67 != -1) {
                                         Char.myCharz().aJ[var4][var116].itemOption[var66] = new ItemOption(var67, var68);
                                         Char.myCharz().aJ[var4][var116].A = main.GameCanvas.panel.a(Char.myCharz().aJ[var4][var116]);
@@ -655,7 +655,7 @@ public class Controller2 {
                             var103[var105] = Char.myCharz();
                         }
 
-                        var101[var105] = msg.reader().readInt();
+                        var101[var105] = msg.readLongClamped();
                     }
 
                     var106.a(var107, var7, var8, var103, var101);
@@ -718,8 +718,8 @@ public class Controller2 {
                             var98.itemOption = new ItemOption[var89];
 
                             for (var1 = 0; var1 < var98.itemOption.length; ++var1) {
-                                var92 = msg.reader().readUnsignedByte();
-                                var105 = msg.reader().readUnsignedShort();
+                                var92 = msg.reader().readShort();
+                                var105 = msg.reader().readInt();
                                 if (var92 != -1) {
                                     var98.itemOption[var1] = new ItemOption(var92, var105);
                                 }
@@ -759,7 +759,7 @@ public class Controller2 {
                                     var127[var30] = Char.myCharz();
                                 }
 
-                                var128[var30] = msg.reader().readInt();
+                                var128[var30] = msg.readLongClamped();
                             }
 
                             var94.a(var127, var128, var90);
@@ -819,7 +819,7 @@ public class Controller2 {
                                 arr[i1] = Char.myCharz();
                             }
 
-                            ints[i1] = msg.reader().readInt();
+                            ints[i1] = msg.readLongClamped();
                         }
 
                         bigBoss2.a(arr, ints, b1);
@@ -849,7 +849,7 @@ public class Controller2 {
                                     arr[i1] = Char.myCharz();
                                 }
 
-                                ints[i1] = msg.reader().readInt();
+                                ints[i1] = msg.readLongClamped();
                             }
 
                             bachTuoc.setAttack(arr, ints, b1);
@@ -1010,7 +1010,7 @@ public class Controller2 {
                         arr[i] = Char.myCharz();
                     }
 
-                    var5[i] = message.reader().readInt();
+                    var5[i] = message.readLongClamped();
                 }
 
                 byte var11 = message.reader().readByte();

@@ -25,7 +25,7 @@ public final class mSystem {
    }
 
    public static int b(Image var0) {
-      return d == 5 ? var0.getHeight() : var0.getWidth();
+      return var0.getHeight();
    }
 
    public static String a(long var0, int var2, boolean var3, boolean var4) {
@@ -69,12 +69,12 @@ public final class mSystem {
          }
 
          int var1;
-         if ((var1 = Integer.parseInt(var2.substring(var6, 2))) == 0) {
+         if ((var1 = Integer.parseInt(var2.substring(var6, var6 + 2))) == 0) {
             var2 = var2.substring(0, var6) + var4;
          } else if (var1 % 10 == 0) {
-            var2 = var2.substring(0, var6) + "," + var2.substring(var6, 1) + var4;
+            var2 = var2.substring(0, var6) + "," + var2.substring(var6, var6 + 1) + var4;
          } else {
-            var2 = var2.substring(0, var6) + "," + var2.substring(var6, 2) + var4;
+            var2 = var2.substring(0, var6) + "," + var2.substring(var6, var6 + 2) + var4;
          }
       } catch (Exception var5) {
       }

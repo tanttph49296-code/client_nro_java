@@ -121,7 +121,7 @@ public final class Controller implements IMessageHandler {
 
             try {
                 while (true) {
-                    var4.c.addElement(new ItemOption(var0.reader().readUnsignedByte(), var0.reader().readUnsignedShort()));
+                    var4.c.addElement(new ItemOption(var0.reader().readShort(), var0.reader().readInt()));
                 }
             } catch (Exception var2) {
             }
@@ -255,8 +255,8 @@ public final class Controller implements IMessageHandler {
                                         Char.myPetz().arrItemBody[var3].itemOption = new ItemOption[var6];
 
                                         for (var236 = 0; var236 < Char.myPetz().arrItemBody[var3].itemOption.length; ++var236) {
-                                            var64 = msg.reader().readUnsignedByte();
-                                            var65 = msg.reader().readUnsignedShort();
+                                            var64 = msg.reader().readShort();
+                                            var65 = msg.reader().readInt();
                                             if (var64 != -1) {
                                                 Char.myPetz().arrItemBody[var3].itemOption[var236] = new ItemOption(var64, var65);
                                             }
@@ -748,8 +748,8 @@ public final class Controller implements IMessageHandler {
                                     var284.itemOption = new ItemOption[var287];
 
                                     for (var224 = 0; var224 < var284.itemOption.length; ++var224) {
-                                        var3 = msg.reader().readUnsignedByte();
-                                        var231 = msg.reader().readUnsignedShort();
+                                        var3 = msg.reader().readShort();
+                                        var231 = msg.reader().readInt();
                                         if (var3 != -1) {
                                             var284.itemOption[var224] = new ItemOption(var3, var231);
                                             var284.A = main.GameCanvas.panel.a(var284);
@@ -1944,8 +1944,8 @@ public final class Controller implements IMessageHandler {
                                         Char.myCharz().aJ[var67][var319].itemOption = new ItemOption[var326];
 
                                         for (int var328 = 0; var328 < Char.myCharz().aJ[var67][var319].itemOption.length; ++var328) {
-                                            var74 = msg.reader().readUnsignedByte();
-                                            int var75 = msg.reader().readUnsignedShort();
+                                            var74 = msg.reader().readShort();
+                                            int var75 = msg.reader().readInt();
                                             if (var74 != -1) {
                                                 Char.myCharz().aJ[var67][var319].itemOption[var328] = new ItemOption(var74, var75);
                                                 Char.myCharz().aJ[var67][var319].A = main.GameCanvas.panel.a(Char.myCharz().aJ[var67][var319]);
@@ -2061,8 +2061,8 @@ public final class Controller implements IMessageHandler {
                                         Char.myCharz().arrItemBody[var231].itemOption = new ItemOption[var236];
 
                                         for (var64 = 0; var64 < Char.myCharz().arrItemBody[var231].itemOption.length; ++var64) {
-                                            var65 = msg.reader().readUnsignedByte();
-                                            var66 = msg.reader().readUnsignedShort();
+                                            var65 = msg.reader().readShort();
+                                            var66 = msg.reader().readInt();
                                             if (var65 != -1) {
                                                 Char.myCharz().arrItemBody[var231].itemOption[var64] = new ItemOption(var65, var66);
                                             }
@@ -2103,8 +2103,8 @@ public final class Controller implements IMessageHandler {
                                         Char.myCharz().arrItemBag[var233].itemOption = new ItemOption[var236];
 
                                         for (var64 = 0; var64 < Char.myCharz().arrItemBag[var233].itemOption.length; ++var64) {
-                                            var65 = msg.reader().readUnsignedByte();
-                                            var66 = msg.reader().readUnsignedShort();
+                                            var65 = msg.reader().readShort();
+                                            var66 = msg.reader().readInt();
                                             if (var65 != -1) {
                                                 Char.myCharz().arrItemBag[var233].itemOption[var64] = new ItemOption(var65, var66);
                                             }
@@ -2156,8 +2156,8 @@ public final class Controller implements IMessageHandler {
                                         Char.myCharz().arrItemBox[var6].itemOption = new ItemOption[var64];
 
                                         for (var65 = 0; var65 < Char.myCharz().arrItemBox[var6].itemOption.length; ++var65) {
-                                            var66 = msg.reader().readUnsignedByte();
-                                            var67 = msg.reader().readUnsignedShort();
+                                            var66 = msg.reader().readShort();
+                                            var67 = msg.reader().readInt();
                                             if (var66 != -1) {
                                                 Char.myCharz().arrItemBox[var6].itemOption[var65] = new ItemOption(var66, var67);
                                             }
@@ -4758,8 +4758,8 @@ public final class Controller implements IMessageHandler {
                                     Char.myCharz().arrItemBody[var4].itemOption = new ItemOption[var41];
 
                                     for (var33 = 0; var33 < Char.myCharz().arrItemBody[var4].itemOption.length; ++var33) {
-                                        int var47 = var1.reader().readUnsignedByte();
-                                        var41 = var1.reader().readUnsignedShort();
+                                        int var47 = var1.reader().readShort();
+                                        var41 = var1.reader().readInt();
                                         if (var47 != -1) {
                                             Char.myCharz().arrItemBody[var4].itemOption[var33] = new ItemOption(var47, var41);
                                         }
@@ -4797,8 +4797,8 @@ public final class Controller implements IMessageHandler {
                                 Char.myCharz().arrItemBag[var4].itemOption = new ItemOption[var48];
 
                                 for (var49 = 0; var49 < Char.myCharz().arrItemBag[var4].itemOption.length; ++var49) {
-                                    var41 = var1.reader().readUnsignedByte();
-                                    var33 = var1.reader().readUnsignedShort();
+                                    var41 = var1.reader().readShort();
+                                    var33 = var1.reader().readInt();
                                     if (var41 != -1) {
                                         Char.myCharz().arrItemBag[var4].itemOption[var49] = new ItemOption(var41, var33);
                                         Char.myCharz().arrItemBag[var4].a();
@@ -4827,8 +4827,8 @@ public final class Controller implements IMessageHandler {
                             Char.myCharz().arrItemBox[var4].itemOption = new ItemOption[var1.reader().readByte()];
 
                             for (var45 = 0; var45 < Char.myCharz().arrItemBox[var4].itemOption.length; ++var45) {
-                                var49 = var1.reader().readUnsignedByte();
-                                var41 = var1.reader().readUnsignedShort();
+                                var49 = var1.reader().readShort();
+                                var41 = var1.reader().readInt();
                                 if (var49 != -1) {
                                     Char.myCharz().arrItemBox[var4].itemOption[var45] = new ItemOption(var49, var41);
                                     Char.myCharz().arrItemBox[var4].a();

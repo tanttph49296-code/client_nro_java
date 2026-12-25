@@ -20,10 +20,15 @@ public final class ItemOption {
       }
 
       this.param = var2;
-      this.optionTemplate = GameScr.gI().iOptionTemplates[var1];
+      if (GameScr.gI().iOptionTemplates != null && var1 >= 0 && var1 < GameScr.gI().iOptionTemplates.length) {
+         this.optionTemplate = GameScr.gI().iOptionTemplates[var1];
+      }
    }
 
    public String getOptionString() {
+      if (this.optionTemplate == null || this.optionTemplate.type == null) {
+         return String.valueOf(this.param);
+      }
       return Util.replace(this.optionTemplate.type, "#", String.valueOf(this.param));
    }
 }
