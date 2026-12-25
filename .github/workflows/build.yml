@@ -1,10 +1,13 @@
 name: Build J2ME JAR
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag phát hành trên GitHub Releases (mặc định: latest)'
+        required: false
+        default: 'latest'
+        type: string
 
 permissions:
   contents: write
@@ -18,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -36,18 +39,19 @@ jobs:
             dist/HairMod_Jar1.0.jar
             dist/HairMod_Jar1.0.jad
 
-      - name: Publish latest GitHub Release
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'latest' }}
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          NOTES="Auto-built from commit \`${SHORT_SHA}\` on \`main\`."
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest dist/HairMod_Jar1.0.jar dist/HairMod_Jar1.0.jad --clobber
-            gh release edit latest --title "DragonBoy 2.3.7 (Latest Build)" --notes "$NOTES" --target "$GITHUB_SHA"
+          NOTES="Built manually via GitHub Actions from commit \`${SHORT_SHA}\` on \`${GITHUB_REF_NAME}\`."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/HairMod_Jar1.0.jar dist/HairMod_Jar1.0.jad --clobber
+            gh release edit "$RELEASE_TAG" --title "DragonBoy 2.3.7 ($RELEASE_TAG)" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create latest dist/HairMod_Jar1.0.jar dist/HairMod_Jar1.0.jad \
-              --title "DragonBoy 2.3.7 (Latest Build)" \
+            gh release create "$RELEASE_TAG" dist/HairMod_Jar1.0.jar dist/HairMod_Jar1.0.jad \
+              --title "DragonBoy 2.3.7 ($RELEASE_TAG)" \
               --notes "$NOTES" \
               --target "$GITHUB_SHA"
           fi

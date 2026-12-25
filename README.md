@@ -1,6 +1,14 @@
 # Client Ngọc Rồng Online Java (`client_nro_java`)
 
-Mã nguồn client **Ngọc Rồng Online (DragonBoy) v2.3.7** viết trên nền **Java ME (CLDC 1.1 / MIDP 2.0)**, kèm cấu hình build tự động đóng gói ra file `.jar` và `.jad` chuẩn để chạy trên giả lập J2ME.
+Mã nguồn client **Ngọc Rồng Online (DragonBoy) v2.3.7** trên nền **Java ME (CLDC 1.1 / MIDP 2.0)**, hỗ trợ build trực tiếp trên máy tính hoặc build tự động trên **GitHub Actions** để xuất file `.jar` và `.jad` chuẩn lên mục **Releases**.
+
+---
+
+## Tải bản build sẵn
+
+Bạn có thể tải nhanh bản build mới nhất tại mục **[Releases](https://github.com/tanttph49296-code/client_nro_java/releases/tag/latest)**:
+- `HairMod_Jar1.0.jar` — File game J2ME hoàn chỉnh (Java 8 bytecode, đã đóng gói kèm đầy đủ tài nguyên `x1/`, `myfont/`, `mymap/`, `icon.png` và `META-INF/MANIFEST.MF`).
+- `HairMod_Jar1.0.jad` — File mô tả JAD khớp dung lượng `.jar`.
 
 ---
 
@@ -26,10 +34,51 @@ Nhập trực tiếp vào khung chat để điều khiển Auto Tàn Sát:
 
 ---
 
+## Build trực tiếp trên GitHub (không cần cài JDK)
+
+Dự án đã tích hợp workflow GitHub Actions (`.github/workflows/build.yml`) chạy thủ công khi bạn cần xuất bản build:
+
+1. Trên GitHub, mở tab **Actions** → chọn workflow **Build J2ME JAR** ở cột bên trái.
+2. Bấm nút **Run workflow** (góc phải).
+3. Giữ nguyên tag mặc định `latest` (hoặc nhập tên phiên bản mới như `v2.3.7`) rồi bấm **Run workflow**.
+4. Chờ khoảng 15–20 giây để build hoàn tất → mở mục **Releases** ở trang chính repo để tải `HairMod_Jar1.0.jar` và `HairMod_Jar1.0.jad`.
+
+*(Lưu ý: Push code lên `main` sẽ không tự chạy build; bản Release chỉ được xuất khi bạn chủ động bấm **Run workflow**.)*
+
+---
+
+## Build trên máy tính (Local)
+
+### Yêu cầu môi trường
+- **JDK 8 trở lên** (đã thêm `javac` và `jar` vào `PATH`). Kiểm tra bằng lệnh `javac -version`.
+
+### Cách build
+- **Windows**: chạy `build.bat`
+- **Linux / macOS**:
+  ```bash
+  chmod +x build.sh
+  ./build.sh
+  ```
+- **NetBeans IDE**: mở thư mục dự án (`File → Open Project`) rồi chọn **Clean and Build Project** (`Shift + F11`).
+
+File thành phẩm sẽ được xuất tại `dist/HairMod_Jar1.0.jar` và `dist/HairMod_Jar1.0.jad`.
+
+---
+
+## Cách chạy game
+
+Mở file `HairMod_Jar1.0.jar` bằng giả lập J2ME:
+- **PC (Windows / Linux / macOS)**: [KEmulator nnmod](https://github.com/shinovon/KEmulator), MicroEmulator hoặc FreeJ2ME.
+- **Android**: [J2ME Loader](https://github.com/nikita36078/J2ME-Loader).
+
+---
+
 ## Cấu trúc thư mục
 
 ```text
 client_nro_java/
+├── .github/workflows/
+│   └── build.yml             # Workflow GitHub Actions build thủ công & xuất Releases
 ├── src/
 │   ├── main/                 # GameMidlet, GameCanvas (điểm vào & vòng lặp chính)
 │   └── nro/                  # Logic game, mạng, UI, AutoTs...
@@ -41,62 +90,17 @@ client_nro_java/
 ├── mymap/                    # Dữ liệu bản đồ cục bộ
 ├── META-INF/MANIFEST.MF      # Manifest chuẩn J2ME MIDlet
 ├── icon.png                  # Biểu tượng ứng dụng
-├── build.bat                 # Script build nhanh trên Windows
-├── build.sh                  # Script build nhanh trên Linux / macOS
+├── build.bat                 # Script build trên Windows
+├── build.sh                  # Script build trên Linux / macOS
 └── build.xml                 # Cấu hình build cho NetBeans / Apache Ant
 ```
 
 ---
 
-## Yêu cầu môi trường
-
-- **JDK 8 trở lên** (đã thêm `javac` và `jar` vào biến môi trường `PATH`).
-- Kiểm tra nhanh bằng terminal / Command Prompt:
-
-```bash
-javac -version
-```
-
----
-
-## Hướng dẫn build ra file `.jar`
-
-### 1. Trên Windows
-Mở Command Prompt (hoặc PowerShell) tại thư mục dự án và chạy:
-
-```bat
-build.bat
-```
-
-### 2. Trên Linux / macOS
-```bash
-chmod +x build.sh
-./build.sh
-```
-
-### 3. Bằng NetBeans IDE
-1. Mở NetBeans → **File → Open Project** → chọn thư mục `client_nro_java`.
-2. Bấm **Clean and Build Project** (`Shift + F11`).
-
-### Kết quả sau khi build
-File thành phẩm sẽ nằm trong thư mục `dist/`:
-- `dist/HairMod_Jar1.0.jar` — File game J2ME hoàn chỉnh (đã kèm class Java 8 bytecode, manifest MIDlet và toàn bộ tài nguyên `icon.png`, `myfont/`, `mymap/`, `x1/`).
-- `dist/HairMod_Jar1.0.jad` — File mô tả JAD khớp dung lượng `.jar`.
-
----
-
-## Cách chạy game
-
-Mở file `dist/HairMod_Jar1.0.jar` bằng một trong các giả lập J2ME phổ biến:
-- **PC (Windows / Linux / macOS)**: [KEmulator nnmod](https://github.com/shinovon/KEmulator), MicroEmulator hoặc FreeJ2ME.
-- **Android**: [J2ME Loader](https://github.com/nikita36078/J2ME-Loader).
-
----
-
 ## Đổi IP / Server kết nối (nếu dùng server riêng)
 
-Nếu muốn trỏ client về server riêng thay vì danh sách server mặc định, chỉnh sửa tại:
+Chỉnh sửa địa chỉ máy chủ tại:
 - `src/main/GameMidlet.java` — biến `ip` và `port` mặc định.
 - `src/nro/ServerListScreen.java` — chuỗi danh sách server (`A`, `B`, `C`, `D`, `E`, `F`).
 
-Sau khi sửa, chạy lại `build.bat` hoặc `./build.sh` để đóng gói lại file `.jar`.
+Sau khi chỉnh sửa, push code rồi chạy **Actions → Build J2ME JAR → Run workflow** (hoặc chạy `build.bat` / `./build.sh`) để tạo file `.jar` mới.
