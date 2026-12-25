@@ -10,6 +10,7 @@ public final class AutoTs {
    private static final int PICK_RANGE = 120;
    private static final int PICK_USE = 40;
    private static final int MOVE_RANGE = 80;
+   private static final int STEP_DIST = 60;
 
    private AutoTs() {
    }
@@ -70,11 +71,8 @@ public final class AutoTs {
 
       me.aQ = target;
       if (Math.abs(me.cx - target.x) > MOVE_RANGE || Math.abs(me.cy - target.y) > MOVE_RANGE) {
-         me.bP = null;
-         me.cx = target.x;
-         me.cy = target.y;
+         moveStepToward(me, target.x, target.y);
          me.aQ = target;
-         Service.gI().g();
          nextSkill = now + 80L;
          return;
       }
@@ -84,11 +82,39 @@ public final class AutoTs {
          if (skill != null) {
             GameScr.gI().autoTsAttack(target);
             GameScr.gI().autoTsUseSkill(skill);
-            nextSkill = now + Math.max(120, skill.e > 0 ? 80 : 120);
+            long cd = skill.e > 0 ? Math.min((long)skill.e, 250L) : 120L;
+            nextSkill = now + Math.max(120L, cd);
          } else {
             nextSkill = now + 80L;
          }
       }
+   }
+
+   private static void moveStepToward(Char me, int tx, int ty) {
+      me.bP = null;
+      int dx = tx - me.cx;
+      int dy = ty - me.cy;
+      if (Math.abs(dx) <= STEP_DIST && Math.abs(dy) <= STEP_DIST) {
+         me.cx = tx;
+         me.cy = ty;
+      } else {
+         if (dx > STEP_DIST) {
+            me.cx += STEP_DIST;
+         } else if (dx < -STEP_DIST) {
+            me.cx -= STEP_DIST;
+         } else {
+            me.cx = tx;
+         }
+
+         if (dy > STEP_DIST) {
+            me.cy += STEP_DIST;
+         } else if (dy < -STEP_DIST) {
+            me.cy -= STEP_DIST;
+         } else {
+            me.cy = ty;
+         }
+      }
+      Service.gI().g();
    }
 
    public static void paint(mGraphics g) {
@@ -161,6 +187,7 @@ public final class AutoTs {
 
    private static ItemMap nearestItem(Char me) {
       ItemMap best = null;
+      long maxDist2 = (long)PICK_RANGE * (long)PICK_RANGE;
       long bestDist = Long.MAX_VALUE;
 
       for (int i = 0; i < GameScr.vItemMap.size(); ++i) {
@@ -169,7 +196,7 @@ public final class AutoTs {
             ItemMap item = (ItemMap)obj;
             if (item.template == null || item.template.a != 673) {
                long dist = dist2(me.cx, me.cy, item.a, item.b);
-               if (dist < bestDist) {
+               if (dist <= maxDist2 && dist < bestDist) {
                   bestDist = dist;
                   best = item;
                }
@@ -181,11 +208,11 @@ public final class AutoTs {
    }
 
    private static void pickItem(Char me, ItemMap item) {
-      me.bP = null;
       if (Math.abs(me.cx - item.a) > PICK_USE || Math.abs(me.cy - item.b) > PICK_USE) {
-         me.cx = item.a;
-         me.cy = item.b;
-         Service.gI().g();
+         moveStepToward(me, item.a, item.b);
+         if (Math.abs(me.cx - item.a) > PICK_USE || Math.abs(me.cy - item.b) > PICK_USE) {
+            return;
+         }
       }
 
       me.a((Object)item);

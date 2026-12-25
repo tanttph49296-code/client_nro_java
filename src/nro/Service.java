@@ -481,10 +481,25 @@ public final class Service {
          var1.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.5.2");
          InputStream var2;
          if ((var2 = this.getClass().getResourceAsStream("res\\info")) != null) {
-            var2.read((byte[])null);
-            var1.writer().writeShort(((Object[])null).length);
-            var1.writer().write((byte[])null);
-            ResLog.b("write " + ((Object[])null).length + "|" + "2.5.2");
+            try {
+               java.io.ByteArrayOutputStream var4 = new java.io.ByteArrayOutputStream();
+               byte[] var5 = new byte[256];
+               int var6;
+               while ((var6 = var2.read(var5)) > 0) {
+                  var4.write(var5, 0, var6);
+               }
+               byte[] var7 = var4.toByteArray();
+               if (var7.length > 0) {
+                  var1.writer().writeShort(var7.length);
+                  var1.writer().write(var7);
+                  ResLog.b("write " + var7.length + "|" + "2.5.2");
+               }
+            } finally {
+               try {
+                  var2.close();
+               } catch (IOException var8) {
+               }
+            }
          }
 
          this.sessionMe2.sendMessage(var1);

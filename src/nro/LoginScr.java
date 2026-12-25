@@ -208,7 +208,7 @@ public final class LoginScr extends mScreen implements IActionListener {
       if (this.isCheck) {
          Rms.saveRMSInt("check", 1);
          Rms.saveRMSString("acc", this.tfUser.getText().toLowerCase().trim());
-         Rms.saveRMSString("pass", this.tfPass.getText().toLowerCase().trim());
+         Rms.saveRMSString("pass", this.tfPass.getText().trim());
       } else {
          Rms.saveRMSInt("check", 2);
          Rms.saveRMSString("acc", "");

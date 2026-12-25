@@ -113,11 +113,13 @@ public abstract class ScaledInputCanvas extends Canvas implements Runnable {
         isRunning = true;
 
         while (isRunning) {
+            long frameStart = System.currentTimeMillis();
             this.d();
             this.repaint();
             this.serviceRepaints();
+            long elapsed = System.currentTimeMillis() - frameStart;
             try {
-                Thread.sleep(1L);
+                Thread.sleep(elapsed < 33L ? 33L - elapsed : 1L);
             } catch (Exception var11) {
                 var11.printStackTrace();
             }

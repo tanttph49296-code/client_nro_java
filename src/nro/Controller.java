@@ -60,10 +60,25 @@ public final class Controller implements IMessageHandler {
                 var2.writer().writeUTF(System.getProperty("microedition.platform") + "|" + "2.5.2");
                 InputStream var3;
                 if ((var3 = var5.getClass().getResourceAsStream("res\\info")) != null) {
-                    var3.read((byte[]) null);
-                    var2.writer().writeShort(((Object[]) null).length);
-                    var2.writer().write((byte[]) null);
-                    ResLog.b("write " + ((Object[]) null).length + "|" + "2.5.2");
+                    try {
+                        java.io.ByteArrayOutputStream var8 = new java.io.ByteArrayOutputStream();
+                        byte[] var9 = new byte[256];
+                        int var10;
+                        while ((var10 = var3.read(var9)) > 0) {
+                            var8.write(var9, 0, var10);
+                        }
+                        byte[] var11 = var8.toByteArray();
+                        if (var11.length > 0) {
+                            var2.writer().writeShort(var11.length);
+                            var2.writer().write(var11);
+                            ResLog.b("write " + var11.length + "|" + "2.5.2");
+                        }
+                    } finally {
+                        try {
+                            var3.close();
+                        } catch (IOException var12) {
+                        }
+                    }
                 }
 
                 var5.sessionMe2 = Session_ME2.doSendMessage();
@@ -3128,7 +3143,7 @@ public final class Controller implements IMessageHandler {
                     case 88:
                         String var99 = msg.reader().readUTF();
                         Short var100 = new Short(msg.reader().readShort());
-                        //null.a(var99, new nr_dc(nr_av.bt, main.nr_a.h, 88818, var100), 0);
+                        main.GameCanvas.getInputDlg().a(var99, new CommandLine(mResources.bt, main.GameCanvas.h, 88818, var100), 0);
                         break;
                     case 90:
                         b(msg);
@@ -4620,7 +4635,7 @@ public final class Controller implements IMessageHandler {
                         main.GameCanvas.isLoading = false;
                         main.GameCanvas.endDlg();
                         Integer var2 = new Integer(var1.reader().readInt());
-                        //null.a(nr_av.au, new nr_dc(nr_av.br, main.nr_a.h, 88829, var2), 0);
+                        main.GameCanvas.getInputDlg().a(mResources.au, new CommandLine(mResources.bt, main.GameCanvas.h, 88829, var2), 0);
                         return;
                     case 20:
                         Char.myCharz().cPk = var1.reader().readByte();

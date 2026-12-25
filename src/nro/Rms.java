@@ -45,8 +45,13 @@ public class Rms {
    }
 
    public static void DeleteStorage(String var0) {
-      for(int var1 = 0; var1 < RecordStore.listRecordStores().length; ++var1) {
-         if (RecordStore.listRecordStores().equals(var0)) {
+      String[] stores = RecordStore.listRecordStores();
+      if (stores == null) {
+         return;
+      }
+
+      for(int var1 = 0; var1 < stores.length; ++var1) {
+         if (stores[var1] != null && stores[var1].equals(var0)) {
             try {
                RecordStore.deleteRecordStore(var0);
             } catch (RecordStoreNotFoundException var3) {

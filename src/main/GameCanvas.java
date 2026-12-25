@@ -1948,7 +1948,7 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
 
       GameScr.info1.a(this.as);
       GameScr.aD.a(this.as);
-      if (GameScr.gI().popUpYesNo != null) {
+      if (GameScr.gI().popUpYesNo != null && !panel.isShow && (G == null || !G.isShow)) {
          GameScr.gI().popUpYesNo.paint(this.as);
       }
 
@@ -2363,7 +2363,7 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
          return;
       case 88818:
          var15 = ((Short)var2).shortValue();
-         Service.gI().textBoxId(var15, ((InputDlg)null).a.getText());
+         Service.gI().textBoxId(var15, getInputDlg().a.getText());
          currentDialog = null;
          InfoDlg.hide();
          return;
@@ -2421,7 +2421,7 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
          return;
       case 88829:
          String var4;
-         if ((var4 = ((InputDlg)null).a.getText()).equals("")) {
+         if ((var4 = getInputDlg().a.getText()).equals("")) {
             return;
          }
 
@@ -2429,11 +2429,11 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
          InfoDlg.a();
          return;
       case 88836:
-         ((InputDlg)null).a.b(6);
-         //null.a(nr_av.S, new nr_dc(nr_av.bt, h, 888361, (Object)null), 1);
+         getInputDlg().a.b(6);
+         getInputDlg().a(mResources.S, new CommandLine(mResources.bt, h, 888361, (Object)null), 1);
          return;
       case 88837:
-         var9 = ((InputDlg)null).a.getText();
+         var9 = getInputDlg().a.getText();
          currentDialog = null;
          InfoDlg.hide();
 
@@ -2444,7 +2444,7 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
             return;
          }
       case 88839:
-         var9 = ((InputDlg)null).a.getText();
+         var9 = getInputDlg().a.getText();
          currentDialog = null;
          InfoDlg.hide();
          if (var9.length() >= 6 && !var9.equals("")) {
@@ -2481,7 +2481,7 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
          serverScreen.show2();
          break;
       case 888361:
-         var9 = ((InputDlg)null).a.getText();
+         var9 = getInputDlg().a.getText();
          currentDialog = null;
          InfoDlg.hide();
          if (var9.length() >= 6 && !var9.equals("")) {
@@ -2541,5 +2541,14 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
       m = false;
       GameScr.gI().aT = 0L;
       GameScr.gI().aS = false;
+   }
+
+   public static InputDlg inputDlg;
+
+   public static InputDlg getInputDlg() {
+      if (inputDlg == null) {
+         inputDlg = new InputDlg();
+      }
+      return inputDlg;
    }
 }
