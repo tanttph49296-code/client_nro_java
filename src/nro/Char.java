@@ -4282,7 +4282,7 @@ public class Char implements IMapObject {
       if (this.bag >= 0 && this.statusMe != 14) {
          if (!ClanImage.idImages.containsKey(String.valueOf(this.bag))) {
             ClanImage.idImages.put(String.valueOf(this.bag), new ClanImage());
-            Service.gI().f((byte)this.bag);
+            Service.gI().f((short)this.bag);
          } else {
             ClanImage var7;
             if ((var7 = (ClanImage) ClanImage.idImages.get(String.valueOf(this.bag))).idImage != null && var6) {

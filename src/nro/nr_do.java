@@ -117,11 +117,11 @@ public final class nr_do implements IActionListener {
       if (var1 == 1 && !this.l && this.o >= 0) {
          this.a();
          if (Char.myCharz().clan == null) {
-            Service.gI().a((byte)2, (byte)((byte)((ClanImage) ClanImage.vClanImage.elementAt(this.o)).ID), (String)this.m);
+            Service.gI().a((byte)2, (short)((ClanImage) ClanImage.vClanImage.elementAt(this.o)).ID, (String)this.m);
             return;
          }
 
-         Service.gI().a((byte)4, (byte)((byte)((ClanImage) ClanImage.vClanImage.elementAt(this.o)).ID), (String)"");
+         Service.gI().a((byte)4, (short)((ClanImage) ClanImage.vClanImage.elementAt(this.o)).ID, (String)"");
       }
 
    }

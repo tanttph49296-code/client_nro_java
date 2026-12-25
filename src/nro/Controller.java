@@ -284,7 +284,7 @@ public final class Controller implements IMessageHandler {
                             Char.myPetz().cStamina = msg.reader().readShort();
                             Char.myPetz().cMaxStamina = msg.reader().readShort();
                             Char.myPetz().cCriticalFull = msg.reader().readByte();
-                            Char.myPetz().cDefull = msg.reader().readShort();
+                            Char.myPetz().cDefull = msg.readLongClamped();
                             Char.myPetz().arrPetSkill = new Skill[msg.reader().readByte()];
                             ResLog.c("SKILLENT = " + Char.myPetz().arrPetSkill);
 
@@ -806,7 +806,7 @@ public final class Controller implements IMessageHandler {
                         }
 
                         if (var13 != null) {
-                            var13.l = msg.reader().readInt();
+                            var13.l = msg.readLongClamped();
                         }
                         break;
                     case -83:
@@ -1007,7 +1007,7 @@ public final class Controller implements IMessageHandler {
                                 var237.headICON = msg.reader().readShort();
                                 var237.body = msg.reader().readShort();
                                 var237.leg = msg.reader().readShort();
-                                var237.bag = msg.reader().readUnsignedByte();
+                                var237.bag = msg.reader().readShort();
                                 var237.cName = msg.reader().readUTF();
                                 ResLog.c("head = " + var237.head + " body" + var237.body + " leg=" + var237.leg);
                                 boolean var268 = msg.reader().readBoolean();
@@ -1265,7 +1265,7 @@ public final class Controller implements IMessageHandler {
                         break;
                     case -64:
                         var3 = msg.reader().readInt();
-                        var233 = msg.reader().readUnsignedByte();
+                        var233 = msg.reader().readShort();
                         if (var3 == Char.myCharz().charID) {
                             var237 = Char.myCharz();
                         } else {
@@ -1292,7 +1292,7 @@ public final class Controller implements IMessageHandler {
                         break;
                     case -63:
                         ResLog.c("GET BAG");
-                        var3 = msg.reader().readUnsignedByte();
+                        var3 = msg.reader().readShort();
                         var5 = msg.reader().readByte();
                         (var235 = new ClanImage()).ID = var3;
                         if (var5 > 0) {
@@ -1478,7 +1478,7 @@ public final class Controller implements IMessageHandler {
                         Char.myCharz().clan.a = var224;
                         Char.myCharz().clan.c = msg.reader().readUTF();
                         Char.myCharz().clan.d = msg.reader().readUTF();
-                        Char.myCharz().clan.b = msg.reader().readUnsignedByte();
+                        Char.myCharz().clan.b = msg.reader().readShort();
                         Char.myCharz().clan.f = msg.reader().readUTF();
                         Char.myCharz().clan.i = msg.reader().readUTF();
                         Char.myCharz().clan.g = msg.reader().readUnsignedByte();
@@ -1622,7 +1622,7 @@ public final class Controller implements IMessageHandler {
                                 main.GameCanvas.panel.O[var231].a = msg.reader().readInt();
                                 main.GameCanvas.panel.O[var231].c = msg.reader().readUTF();
                                 main.GameCanvas.panel.O[var231].d = msg.reader().readUTF();
-                                main.GameCanvas.panel.O[var231].b = msg.reader().readUnsignedByte();
+                                main.GameCanvas.panel.O[var231].b = msg.reader().readShort();
                                 main.GameCanvas.panel.O[var231].f = msg.reader().readUTF();
                                 main.GameCanvas.panel.O[var231].i = msg.reader().readUTF();
                                 main.GameCanvas.panel.O[var231].g = msg.reader().readUnsignedByte();
@@ -1645,11 +1645,11 @@ public final class Controller implements IMessageHandler {
                         if (var230 == 1 || var230 == 3) {
                             main.GameCanvas.endDlg();
                             ClanImage.vClanImage.removeAllElements();
-                            var224 = msg.reader().readUnsignedByte();
+                            var224 = msg.reader().readShort();
 
                             for (var3 = 0; var3 < var224; ++var3) {
                                 ClanImage var251;
-                                (var251 = new ClanImage()).ID = msg.reader().readUnsignedByte();
+                                (var251 = new ClanImage()).ID = msg.reader().readShort();
                                 var251.name = msg.reader().readUTF();
                                 var251.xu = msg.reader().readInt();
                                 var251.luong = msg.reader().readInt();
@@ -1668,7 +1668,7 @@ public final class Controller implements IMessageHandler {
                         }
 
                         if (var230 == 4) {
-                            Char.myCharz().clan.b = msg.reader().readUnsignedByte();
+                            Char.myCharz().clan.b = msg.reader().readShort();
                             Char.myCharz().clan.d = msg.reader().readUTF();
                             ResLog.c("change slogan " + Char.myCharz().clan.d);
                         }
@@ -2599,34 +2599,34 @@ public final class Controller implements IMessageHandler {
                         main.GameCanvas.panel.a(var360, var131, var361);
                         break;
                     case 11:
-                        var69 = msg.reader().readByte();
+                        int var69s = msg.reader().readShort(); var69 = (byte) var69s;
                         ResLog.c("====> 2 NEW DATA TEMPLATE  = " + var69);
                         if ((var70 = msg.reader().readByte()) != 0) {
-                            Mob.arrMobTemplate[var69].data.a(Util.a(msg), var70);
+                            Mob.arrMobTemplate[var69s].data.a(Util.a(msg), var70);
                         } else {
-                            Mob.arrMobTemplate[var69].data.a(Util.a(msg));
+                            Mob.arrMobTemplate[var69s].data.a(Util.a(msg));
                         }
 
                         for (var71 = 0; var71 < GameScr.F.size(); ++var71) {
                             Mob var72;
-                            if ((var72 = (Mob) GameScr.F.elementAt(var71)).C == var69) {
-                                var72.v = Mob.arrMobTemplate[var69].data.f;
-                                var72.w = Mob.arrMobTemplate[var69].data.g;
+                            if ((var72 = (Mob) GameScr.F.elementAt(var71)).C == var69s) {
+                                var72.v = Mob.arrMobTemplate[var69s].data.f;
+                                var72.w = Mob.arrMobTemplate[var69s].data.g;
                             }
                         }
 
                         for (var71 = 0; var71 < GameScr.vCharInMap.size(); ++var71) {
                             Char var322;
-                            if ((var322 = (Char) GameScr.vCharInMap.elementAt(var71)) != null && var322.aR != null && var322.aR.C == var69) {
-                                var322.aR.v = Mob.arrMobTemplate[var69].data.f;
-                                var322.aR.w = Mob.arrMobTemplate[var69].data.g;
+                            if ((var322 = (Char) GameScr.vCharInMap.elementAt(var71)) != null && var322.aR != null && var322.aR.C == var69s) {
+                                var322.aR.v = Mob.arrMobTemplate[var69s].data.f;
+                                var322.aR.w = Mob.arrMobTemplate[var69s].data.g;
                             }
                         }
 
-                        if (Char.myCharz().aR != null && Char.myCharz().aR.C == var69) {
-                            MobTemplate var10001 = Mob.arrMobTemplate[var69];
+                        if (Char.myCharz().aR != null && Char.myCharz().aR.C == var69s) {
+                            MobTemplate var10001 = Mob.arrMobTemplate[var69s];
                             Char.myCharz().aR.v = var10001.data.f;
-                            var10001 = Mob.arrMobTemplate[var69];
+                            var10001 = Mob.arrMobTemplate[var69s];
                             Char.myCharz().aR.w = var10001.data.g;
                         }
 
@@ -5249,7 +5249,7 @@ public final class Controller implements IMessageHandler {
 
             var0.body = var1.reader().readShort();
             var0.leg = var1.reader().readShort();
-            var0.bag = var1.reader().readUnsignedByte();
+            var0.bag = var1.reader().readShort();
             ResLog.c(" body= " + var0.body + " leg= " + var0.leg + " bag=" + var0.bag + "BAG ==" + var0.bag + "*********************************");
             var0.bd = true;
             var1.reader().readByte();

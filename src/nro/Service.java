@@ -414,13 +414,13 @@ public final class Service {
 
    }
 
-   public final void a(byte var1, byte var2, String var3) {
+   public final void a(byte var1, short var2, String var3) {
       Message var4 = null;
 
       try {
          (var4 = new Message((byte)-46)).writer().writeByte(var1);
          if (var1 == 2 || var1 == 4) {
-            var4.writer().writeByte(var2);
+            var4.writer().writeShort(var2);
             var4.writer().writeUTF(var3);
             ResLog.c("SEND SLOGAN= " + var3);
          }
@@ -719,7 +719,7 @@ public final class Service {
       Message var2 = null;
 
       try {
-         (var2 = new Message((byte)11)).writer().writeByte(var1);
+         (var2 = new Message((byte)11)).writer().writeShort(var1);
          this.sessionMe2.sendMessage(var2);
          return;
       } catch (Exception var5) {
@@ -1474,12 +1474,12 @@ public final class Service {
 
    }
 
-   public final void f(byte var1) {
+   public final void f(short var1) {
       ResLog.c("request bag image");
       Message var2 = null;
 
       try {
-         (var2 = new Message((byte)-63)).writer().writeByte(var1);
+         (var2 = new Message((byte)-63)).writer().writeShort(var1);
          this.sessionMe2.sendMessage(var2);
          return;
       } catch (Exception var5) {

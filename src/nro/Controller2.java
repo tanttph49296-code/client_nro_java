@@ -877,7 +877,7 @@ public class Controller2 {
                     try {
                         var89 = msg.reader().readByte();
                         var90 = msg.reader().readByte();
-                        var92 = msg.reader().readUnsignedByte();
+                        var92 = msg.reader().readShort();
                         var100 = msg.reader().readShort();
                         var5 = msg.reader().readShort();
                         var6 = msg.reader().readShort();
