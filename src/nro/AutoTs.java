@@ -5,16 +5,25 @@ public final class AutoTs {
    public static boolean autoAttackInPlace = false;
    public static boolean autoPick = false;
    public static int targetMobTemplateId = -1;
+
    private static long nextSkill;
+   private static long nextMove;
    private static long nextBean;
    private static long nextPick;
    private static long lastBean;
    private static Mob target;
-   private static final int PICK_RANGE = 120;
-   private static final int PICK_USE = 40;
-   private static final int MOVE_RANGE = 80;
-   private static final int AK_RANGE = 140;
-   private static final int STEP_DIST = 60;
+
+   // Anti-stuck item pick tracking
+   private static int lastPickItemId = -1;
+   private static int pickFailCount = 0;
+   private static int skipItemId = -1;
+   private static long skipItemUntil = 0L;
+
+   private static final int PICK_RANGE = 140;
+   private static final int PICK_USE = 45;
+   private static final int AK_RANGE = 160;
+   private static final int STEP_DIST = 64;
+   private static final long MOVE_DELAY_MS = 160L;
 
    private AutoTs() {
    }
@@ -34,6 +43,7 @@ public final class AutoTs {
       } else {
          target = null;
       }
+      resetPickFail();
 
       if (GameScr.info1 != null) {
          GameScr.info1.a(enabled ? "Auto TS: BẬT" : "Auto TS: TẮT", 0);
@@ -52,8 +62,15 @@ public final class AutoTs {
       }
    }
 
+   private static void resetPickFail() {
+      lastPickItemId = -1;
+      pickFailCount = 0;
+      skipItemId = -1;
+      skipItemUntil = 0L;
+   }
+
    public static boolean isSkillReady(Char me, Skill skill, long now) {
-      if (skill == null || skill.template == null) {
+      if (skill == null || skill.template == null || skill.j) {
          return false;
       }
 
@@ -90,7 +107,7 @@ public final class AutoTs {
       Char me = Char.myCharz();
       long now = System.currentTimeMillis();
 
-      // Wait for Tái tạo năng lượng (me.bl) to finish or fill HP & MP before attacking/moving
+      // 1. Wait for Tái tạo năng lượng (me.bl) to finish or fill HP & MP
       if (me.bl) {
          boolean hpFull = me.cHPFull <= 0 || me.cHP >= me.cHPFull;
          boolean mpFull = me.cMPFull <= 0 || me.cMP >= me.cMPFull;
@@ -102,11 +119,26 @@ public final class AutoTs {
          }
       }
 
+      // 2. Eat bean first if HP/MP critically low (when TS is on)
+      if (enabled && now >= nextBean && needBean(me)) {
+         if (me.M()) {
+            lastBean = now;
+            nextBean = now + 8000L;
+         } else {
+            nextBean = now + 1500L;
+         }
+         return;
+      }
+
+      // 3. Pick nearby owned/free items (anti-stuck)
       if ((enabled || autoPick) && now >= nextPick) {
-         ItemMap item = nearestItem(me);
+         ItemMap item = nearestItem(me, now);
          if (item != null) {
-            pickItem(me, item);
-            nextPick = now + 350L;
+            if (pickItem(me, item, now)) {
+               nextPick = now + 300L;
+            } else {
+               nextPick = now + MOVE_DELAY_MS;
+            }
             if (enabled) {
                return;
             }
@@ -115,6 +147,7 @@ public final class AutoTs {
          }
       }
 
+      // 4. Attack in place (AK) mode
       if (autoAttackInPlace && !enabled) {
          updateAttackInPlace(me, now);
          return;
@@ -124,41 +157,67 @@ public final class AutoTs {
          return;
       }
 
-      if (now >= nextBean && needBean(me)) {
-         if (me.M()) {
-            lastBean = now;
-            nextBean = now + 10000L;
-         } else {
-            nextBean = now + 1000L;
-         }
-
-         return;
-      }
-
-      if (target == null || !alive(target) || (targetMobTemplateId >= 0 && target.C != targetMobTemplateId)) {
+      // 5. Select or refresh alive target mob
+      if (target == null || !isValidTarget(target)) {
          target = nearestMob(me);
          nextSkill = 0L;
       }
 
+      // 6. If all mobs are dead, pre-position to nearest mob spawn point (xFirst, yFirst)
       if (target == null) {
+         if (now >= nextMove) {
+            Mob respawnMob = nearestRespawnMob(me);
+            if (respawnMob != null) {
+               int rx = respawnMob.xFirst > 0 ? respawnMob.xFirst : respawnMob.x;
+               int ry = respawnMob.yFirst > 0 ? respawnMob.yFirst : respawnMob.y;
+               if (Math.abs(me.cx - rx) > 48 || Math.abs(me.cy - ry) > 48) {
+                  moveStepToward(me, rx, ry, now);
+               }
+            }
+         }
          return;
+      }
+
+      // 7. Pick ready attack skill and compute true attack range from Skill.g / Skill.h
+      Skill skill = selectSkill(me, now);
+      int rangeX = 65;
+      int rangeY = 55;
+      if (skill != null) {
+         if (skill.g > 0) {
+            rangeX = Math.max(42, Math.min(skill.g - 15, 160));
+         }
+         if (skill.h > 0) {
+            rangeY = Math.max(40, Math.min(skill.h - 10, 110));
+         }
+      } else if (me.myskill != null) {
+         if (me.myskill.g > 0) {
+            rangeX = Math.max(42, Math.min(me.myskill.g - 15, 160));
+         }
+         if (me.myskill.h > 0) {
+            rangeY = Math.max(40, Math.min(me.myskill.h - 10, 110));
+         }
       }
 
       me.aQ = target;
-      if (Math.abs(me.cx - target.x) > MOVE_RANGE || Math.abs(me.cy - target.y) > MOVE_RANGE) {
-         moveStepToward(me, target.x, target.y);
-         me.aQ = target;
-         nextSkill = now + 80L;
+      me.I = me.cx <= target.x ? 1 : -1;
+
+      // 8. Move smoothly toward target (throttled to avoid packet spam / rubberband)
+      if (Math.abs(me.cx - target.x) > rangeX || Math.abs(me.cy - target.y) > rangeY) {
+         if (now >= nextMove) {
+            moveStepToward(me, target.x, target.y, now);
+            me.aQ = target;
+            nextSkill = now + 60L;
+         }
          return;
       }
 
-      if (now >= nextSkill) {
-         Skill skill = selectSkill(me, now);
+      // 9. Execute attack when off cooldown and not locked in animation
+      if (now >= nextSkill && me.skillPaint == null) {
          if (skill != null) {
             GameScr.gI().autoTsAttack(target);
             GameScr.gI().autoTsUseSkill(skill);
-            long cd = skill.e > 0 ? Math.min((long)skill.e, 250L) : 120L;
-            nextSkill = now + Math.max(120L, cd);
+            long cd = skill.e > 0 ? Math.min((long)skill.e, 220L) : 110L;
+            nextSkill = now + Math.max(110L, cd);
          } else {
             nextSkill = now + 80L;
          }
@@ -166,14 +225,19 @@ public final class AutoTs {
    }
 
    private static void updateAttackInPlace(Char me, long now) {
-      if (now < nextSkill) {
+      if (now < nextSkill || me.skillPaint != null) {
          return;
       }
 
+      Skill skill = selectSkill(me, now);
+      int range = AK_RANGE;
+      if (skill != null && skill.g > 0) {
+         range = Math.max(60, Math.min(skill.g, AK_RANGE));
+      }
+
       Mob mob = me.aQ;
-      if (!alive(mob) || Math.abs(me.cx - mob.x) > AK_RANGE || Math.abs(me.cy - mob.y) > AK_RANGE
-         || (targetMobTemplateId >= 0 && mob.C != targetMobTemplateId)) {
-         mob = nearestMobInRange(me, AK_RANGE);
+      if (!isValidTarget(mob) || Math.abs(me.cx - mob.x) > range || Math.abs(me.cy - mob.y) > range) {
+         mob = nearestMobInRange(me, range);
       }
 
       if (mob == null) {
@@ -181,42 +245,70 @@ public final class AutoTs {
       }
 
       me.aQ = mob;
-      Skill skill = selectSkill(me, now);
+      me.I = me.cx <= mob.x ? 1 : -1;
       if (skill != null) {
          GameScr.gI().autoTsAttack(mob);
          GameScr.gI().autoTsUseSkill(skill);
-         long cd = skill.e > 0 ? Math.min((long)skill.e, 250L) : 120L;
-         nextSkill = now + Math.max(120L, cd);
+         long cd = skill.e > 0 ? Math.min((long)skill.e, 220L) : 110L;
+         nextSkill = now + Math.max(110L, cd);
       } else {
          nextSkill = now + 80L;
       }
    }
 
-   private static void moveStepToward(Char me, int tx, int ty) {
+   private static void moveStepToward(Char me, int tx, int ty, long now) {
       me.bP = null;
       int dx = tx - me.cx;
       int dy = ty - me.cy;
+      if (dx != 0) {
+         me.I = dx > 0 ? 1 : -1;
+      }
+
+      int nx;
+      int ny;
       if (Math.abs(dx) <= STEP_DIST && Math.abs(dy) <= STEP_DIST) {
-         me.cx = tx;
-         me.cy = ty;
+         nx = tx;
+         ny = ty;
       } else {
          if (dx > STEP_DIST) {
-            me.cx += STEP_DIST;
+            nx = me.cx + STEP_DIST;
          } else if (dx < -STEP_DIST) {
-            me.cx -= STEP_DIST;
+            nx = me.cx - STEP_DIST;
          } else {
-            me.cx = tx;
+            nx = tx;
          }
 
          if (dy > STEP_DIST) {
-            me.cy += STEP_DIST;
+            ny = me.cy + STEP_DIST;
          } else if (dy < -STEP_DIST) {
-            me.cy -= STEP_DIST;
+            ny = me.cy - STEP_DIST;
          } else {
-            me.cy = ty;
+            ny = ty;
          }
       }
+
+      // Clamp inside valid map bounds
+      if (TileMap.c > 48) {
+         if (nx < 24) {
+            nx = 24;
+         } else if (nx > TileMap.c - 24) {
+            nx = TileMap.c - 24;
+         }
+      }
+      if (TileMap.d > 48) {
+         if (ny < 24) {
+            ny = 24;
+         } else if (ny > TileMap.d - 24) {
+            ny = TileMap.d - 24;
+         }
+      }
+
+      me.cx = nx;
+      me.cy = ny;
+      me.D = 0;
+      me.E = 0;
       Service.gI().g();
+      nextMove = now + MOVE_DELAY_MS;
    }
 
    public static void paint(mGraphics g) {
@@ -293,6 +385,11 @@ public final class AutoTs {
          || me.statusMe == 14
          || me.statusMe == 5
          || me.cHP <= 0
+         || me.ci
+         || me.ch
+         || me.cj
+         || me.cE
+         || me.bk
          || main.GameCanvas.menu.a;
    }
 
@@ -301,12 +398,23 @@ public final class AutoTs {
    }
 
    private static boolean alive(Mob mob) {
-      return mob != null && mob.p != 0 && mob.p != 1 && mob.k > 0;
+      return mob != null
+         && !mob.Y
+         && !mob.isInvisible()
+         && mob.p != 0
+         && mob.p != 1
+         && mob.k > 0
+         && mob.x > 0
+         && mob.y > 0;
+   }
+
+   private static boolean isValidTarget(Mob mob) {
+      return alive(mob) && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId);
    }
 
    private static String mobName(Mob mob) {
       if (!alive(mob) || Mob.arrMobTemplate == null || mob.C < 0 || mob.C >= Mob.arrMobTemplate.length) {
-         return "không";
+         return "chờ quái";
       }
 
       MobTemplate template = Mob.arrMobTemplate[mob.C];
@@ -325,11 +433,36 @@ public final class AutoTs {
          Object obj = GameScr.F.elementAt(i);
          if (obj instanceof Mob) {
             Mob mob = (Mob)obj;
-            if (alive(mob) && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId)) {
+            if (isValidTarget(mob)) {
                long dist = dist2(me.cx, me.cy, mob.x, mob.y);
                if (dist < bestDist) {
                   bestDist = dist;
                   best = mob;
+               }
+            }
+         }
+      }
+
+      return best;
+   }
+
+   private static Mob nearestRespawnMob(Char me) {
+      Mob best = null;
+      long bestDist = Long.MAX_VALUE;
+
+      for (int i = 0; i < GameScr.F.size(); ++i) {
+         Object obj = GameScr.F.elementAt(i);
+         if (obj instanceof Mob) {
+            Mob mob = (Mob)obj;
+            if (!mob.Y && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId)) {
+               int rx = mob.xFirst > 0 ? mob.xFirst : mob.x;
+               int ry = mob.yFirst > 0 ? mob.yFirst : mob.y;
+               if (rx > 0 && ry > 0) {
+                  long dist = dist2(me.cx, me.cy, rx, ry);
+                  if (dist < bestDist) {
+                     bestDist = dist;
+                     best = mob;
+                  }
                }
             }
          }
@@ -347,7 +480,7 @@ public final class AutoTs {
          Object obj = GameScr.F.elementAt(i);
          if (obj instanceof Mob) {
             Mob mob = (Mob)obj;
-            if (alive(mob) && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId)) {
+            if (isValidTarget(mob)) {
                long dist = dist2(me.cx, me.cy, mob.x, mob.y);
                if (dist <= maxDist2 && dist < bestDist) {
                   bestDist = dist;
@@ -360,7 +493,7 @@ public final class AutoTs {
       return best;
    }
 
-   private static ItemMap nearestItem(Char me) {
+   private static ItemMap nearestItem(Char me, long now) {
       ItemMap best = null;
       long maxDist2 = (long)PICK_RANGE * (long)PICK_RANGE;
       long bestDist = Long.MAX_VALUE;
@@ -369,6 +502,14 @@ public final class AutoTs {
          Object obj = GameScr.vItemMap.elementAt(i);
          if (obj instanceof ItemMap) {
             ItemMap item = (ItemMap)obj;
+            // Skip items owned by other players
+            if (item.c != -1 && item.c != me.charID) {
+               continue;
+            }
+            // Skip temporarily blacklisted item that failed to pick
+            if (item.d == skipItemId && now < skipItemUntil) {
+               continue;
+            }
             if (item.template == null || item.template.a != 673) {
                long dist = dist2(me.cx, me.cy, item.a, item.b);
                if (dist <= maxDist2 && dist < bestDist) {
@@ -382,16 +523,31 @@ public final class AutoTs {
       return best;
    }
 
-   private static void pickItem(Char me, ItemMap item) {
+   private static boolean pickItem(Char me, ItemMap item, long now) {
       if (Math.abs(me.cx - item.a) > PICK_USE || Math.abs(me.cy - item.b) > PICK_USE) {
-         moveStepToward(me, item.a, item.b);
-         if (Math.abs(me.cx - item.a) > PICK_USE || Math.abs(me.cy - item.b) > PICK_USE) {
-            return;
+         if (now >= nextMove) {
+            moveStepToward(me, item.a, item.b, now);
          }
+         return false;
+      }
+
+      if (item.d == lastPickItemId) {
+         ++pickFailCount;
+         if (pickFailCount >= 4) {
+            skipItemId = item.d;
+            skipItemUntil = now + 8000L;
+            lastPickItemId = -1;
+            pickFailCount = 0;
+            return true;
+         }
+      } else {
+         lastPickItemId = item.d;
+         pickFailCount = 1;
       }
 
       me.a((Object)item);
       GameScr.gI().autoTsPick();
+      return true;
    }
 
    private static long dist2(int x1, int y1, int x2, int y2) {
