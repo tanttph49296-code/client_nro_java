@@ -234,6 +234,8 @@ public final class InfoMe {
 
    public final void a(String var1, int var2) {
       var1 = ResLog.a(var1);
+      ModBoss.onServerMessage(var1);
+      ModAFK.onServerMessage(var1);
       if (this.b.infoWaitToShow.size() <= 0 || !var1.equals(((InfoItem)this.b.infoWaitToShow.lastElement()).a)) {
          if (this.b.infoWaitToShow.size() > 10) {
             for(int var3 = 0; var3 < 5; ++var3) {

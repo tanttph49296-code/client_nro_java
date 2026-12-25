@@ -2967,7 +2967,7 @@ public final class GameScr extends mScreen implements IChatable {
    }
 
    public final void update() {
-      AutoTs.update();
+      ModMenu.updateInGame();
       int var9;
       if (main.GameCanvas.v % 100 == 0 && TileMap.l == 137) {
          bt = 30;
@@ -3608,7 +3608,9 @@ public final class GameScr extends mScreen implements IChatable {
 
          nr_df.c.a(var1);
          nr_df.b.a(var1);
-         BackgroudEffect.d(var1);
+         if (!ModMenu.lowLag) {
+            BackgroudEffect.d(var1);
+         }
 
          for(var3 = 0; var3 < TileMap.v.size(); ++var3) {
             nr_cx var4;
@@ -3618,7 +3620,6 @@ public final class GameScr extends mScreen implements IChatable {
          }
 
          PopUp.a(var1);
-         AutoTs.paint(var1);
          if (TileMap.l == 120) {
             if (this.bR != 100) {
                var3 = this.bR * mGraphics.setColor(dz) / 100;
@@ -3750,6 +3751,7 @@ public final class GameScr extends mScreen implements IChatable {
             c(var1);
             this.h(var1);
             c(var1);
+            ModMenu.paint(var1);
             if (main.GameCanvas.isTouch && main.GameCanvas.f && !this.L()) {
                c(var1);
                if (!TileMap.d() && !this.x()) {
@@ -4533,18 +4535,7 @@ public final class GameScr extends mScreen implements IChatable {
          }
       } else if (!var1.equals("")) {
          String var3 = var1.trim();
-         if (var3.equalsIgnoreCase("ts") || var3.equalsIgnoreCase("/ts")) {
-            AutoTs.toggle();
-            return;
-         }
-
-         if (var3.equalsIgnoreCase("ts on")) {
-            AutoTs.setEnabled(true);
-            return;
-         }
-
-         if (var3.equalsIgnoreCase("ts off")) {
-            AutoTs.setEnabled(false);
+         if (ModMenu.handleChat(var3)) {
             return;
          }
 

@@ -943,6 +943,13 @@ public final class GameCanvas extends ScaledInputCanvas implements nro.IActionLi
    }
 
    public static void paintBackground(mGraphics var0) {
+      if (nro.ModMenu.lowLag) {
+         var0.setColor(-var0.setColor(), -var0.b());
+         var0.setColor(0);
+         var0.fillRect(0, 0, z, A);
+         return;
+      }
+
       if (!aR) {
          var0.setColor(0);
          var0.fillRect(0, 0, z, A);

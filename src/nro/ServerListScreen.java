@@ -301,6 +301,7 @@ public final class ServerListScreen extends mScreen implements IActionListener {
    }
 
    public final void update() {
+      ModAFK.updateOutOfGame();
       CommandLine var2;
       if (l) {
          if (++G == 50) {

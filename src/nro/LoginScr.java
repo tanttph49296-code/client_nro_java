@@ -217,6 +217,7 @@ public final class LoginScr extends mScreen implements IActionListener {
    }
 
    public final void update() {
+      ModAFK.updateOutOfGame();
       if (k > 0) {
          GameCanvas.startWaitDlg();
          if ((m = System.currentTimeMillis()) - l >= 1000L) {

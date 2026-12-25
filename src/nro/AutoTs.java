@@ -2,6 +2,8 @@ package nro;
 
 public final class AutoTs {
    private static boolean enabled;
+   public static boolean autoAttackInPlace = false;
+   public static int targetMobTemplateId = -1;
    private static long nextSkill;
    private static long nextBean;
    private static long nextPick;
@@ -10,9 +12,14 @@ public final class AutoTs {
    private static final int PICK_RANGE = 120;
    private static final int PICK_USE = 40;
    private static final int MOVE_RANGE = 80;
+   private static final int AK_RANGE = 140;
    private static final int STEP_DIST = 60;
 
    private AutoTs() {
+   }
+
+   public static boolean isEnabled() {
+      return enabled;
    }
 
    public static void toggle() {
@@ -21,7 +28,9 @@ public final class AutoTs {
 
    public static void setEnabled(boolean value) {
       enabled = value;
-      if (!enabled) {
+      if (enabled) {
+         autoAttackInPlace = false;
+      } else {
          target = null;
       }
 
@@ -30,13 +39,34 @@ public final class AutoTs {
       }
    }
 
+   public static void toggleAttackInPlace() {
+      autoAttackInPlace = !autoAttackInPlace;
+      if (autoAttackInPlace) {
+         enabled = false;
+         target = null;
+      }
+
+      if (GameScr.info1 != null) {
+         GameScr.info1.a(autoAttackInPlace ? "Auto đánh tại chỗ (AK): BẬT" : "Auto đánh tại chỗ (AK): TẮT", 0);
+      }
+   }
+
+   public static boolean isSkillReady(Char me, Skill skill, long now) {
+      return usable(me, skill, now);
+   }
+
    public static void update() {
-      if (!enabled || paused()) {
+      if ((!enabled && !autoAttackInPlace) || paused()) {
          return;
       }
 
       Char me = Char.myCharz();
       long now = System.currentTimeMillis();
+
+      if (autoAttackInPlace && !enabled) {
+         updateAttackInPlace(me, now);
+         return;
+      }
 
       if (now >= nextBean && needBean(me)) {
          if (me.M()) {
@@ -60,7 +90,7 @@ public final class AutoTs {
          nextPick = now + 250L;
       }
 
-      if (target == null || !alive(target)) {
+      if (target == null || !alive(target) || (targetMobTemplateId >= 0 && target.C != targetMobTemplateId)) {
          target = nearestMob(me);
          nextSkill = 0L;
       }
@@ -87,6 +117,33 @@ public final class AutoTs {
          } else {
             nextSkill = now + 80L;
          }
+      }
+   }
+
+   private static void updateAttackInPlace(Char me, long now) {
+      if (now < nextSkill) {
+         return;
+      }
+
+      Mob mob = me.aQ;
+      if (!alive(mob) || Math.abs(me.cx - mob.x) > AK_RANGE || Math.abs(me.cy - mob.y) > AK_RANGE
+         || (targetMobTemplateId >= 0 && mob.C != targetMobTemplateId)) {
+         mob = nearestMobInRange(me, AK_RANGE);
+      }
+
+      if (mob == null) {
+         return;
+      }
+
+      me.aQ = mob;
+      Skill skill = selectSkill(me, now);
+      if (skill != null) {
+         GameScr.gI().autoTsAttack(mob);
+         GameScr.gI().autoTsUseSkill(skill);
+         long cd = skill.e > 0 ? Math.min((long)skill.e, 250L) : 120L;
+         nextSkill = now + Math.max(120L, cd);
+      } else {
+         nextSkill = now + 80L;
       }
    }
 
@@ -118,17 +175,58 @@ public final class AutoTs {
    }
 
    public static void paint(mGraphics g) {
-      String text;
-      if (!enabled) {
-         text = "TS: TẮT";
-      } else {
-         text = "TS: BẬT | " + mobName(target);
-         if (System.currentTimeMillis() - lastBean < 2000L) {
-            text = text + " | đậu";
-         }
+      if (main.GameCanvas.panel != null && main.GameCanvas.panel.isShow) {
+         return;
       }
 
-      mFont.c.drawString(g, text, 5, 5, 0, mFont.tahoma_7b_dark);
+      StringBuffer sb = new StringBuffer();
+      if (enabled) {
+         sb.append("TS");
+         if (targetMobTemplateId >= 0) {
+            sb.append("#").append(targetMobTemplateId);
+         }
+         sb.append(":").append(mobName(target));
+      } else if (autoAttackInPlace) {
+         sb.append("AK");
+      }
+
+      if (ModAFK.autoLogin) {
+         appendTag(sb, "AL");
+      }
+      if (ModAFK.autoBeanPro) {
+         appendTag(sb, "Đậu");
+      }
+      if (ModAFK.autoRevive) {
+         appendTag(sb, "HS");
+      }
+      if (ModAFK.autoBuff) {
+         appendTag(sb, "Buff");
+      }
+      if (ModAFK.autoItem) {
+         appendTag(sb, "Item");
+      }
+      if (ModAFK.autoFusion) {
+         appendTag(sb, "HT");
+      }
+      if (ModMenu.lowLag) {
+         appendTag(sb, "XBG");
+      }
+      if (ModBoss.autoScanBoss) {
+         appendTag(sb, "DòBoss");
+      }
+      if (System.currentTimeMillis() - lastBean < 2000L) {
+         appendTag(sb, "ăn đậu");
+      }
+
+      String text = sb.length() > 0 ? sb.toString() : "Mod: gõ 'mod'";
+      mFont.c.drawString(g, text, 5, 55, 0, mFont.tahoma_7b_dark);
+   }
+
+   private static void appendTag(StringBuffer sb, String tag) {
+      if (sb.length() > 0) {
+         sb.append(" | ");
+      }
+      sb.append(tag);
    }
 
    private static boolean paused() {
@@ -172,9 +270,31 @@ public final class AutoTs {
          Object obj = GameScr.F.elementAt(i);
          if (obj instanceof Mob) {
             Mob mob = (Mob)obj;
-            if (alive(mob)) {
+            if (alive(mob) && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId)) {
                long dist = dist2(me.cx, me.cy, mob.x, mob.y);
                if (dist < bestDist) {
+                  bestDist = dist;
+                  best = mob;
+               }
+            }
+         }
+      }
+
+      return best;
+   }
+
+   private static Mob nearestMobInRange(Char me, int range) {
+      Mob best = null;
+      long bestDist = Long.MAX_VALUE;
+      long maxDist2 = (long)range * (long)range;
+
+      for (int i = 0; i < GameScr.F.size(); ++i) {
+         Object obj = GameScr.F.elementAt(i);
+         if (obj instanceof Mob) {
+            Mob mob = (Mob)obj;
+            if (alive(mob) && (targetMobTemplateId < 0 || mob.C == targetMobTemplateId)) {
+               long dist = dist2(me.cx, me.cy, mob.x, mob.y);
+               if (dist <= maxDist2 && dist < bestDist) {
                   bestDist = dist;
                   best = mob;
                }

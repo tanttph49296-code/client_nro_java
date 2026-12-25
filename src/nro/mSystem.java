@@ -178,6 +178,7 @@ public final class mSystem {
    }
 
    public static void b(boolean var0) {
+      ModAFK.onDisconnect();
       Session_ME2.Session_ME().c();
       Session_ME2.doSendMessage().c();
       if (Controller.a) {
