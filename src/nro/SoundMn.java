@@ -106,6 +106,12 @@ public final class SoundMn {
          Panel.F = var0;
       }
 
+      String[] withMod = new String[Panel.F.length + 1];
+      withMod[0] = "Chức năng Mod";
+      for(int var2 = 0; var2 < Panel.F.length; ++var2) {
+         withMod[var2 + 1] = Panel.F[var2];
+      }
+      Panel.F = withMod;
    }
 
    public static void g() {

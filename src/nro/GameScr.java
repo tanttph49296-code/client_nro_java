@@ -1646,6 +1646,10 @@ public final class GameScr extends mScreen implements IChatable {
             if (ChatTextField.gI().b && main.GameCanvas.ae != 0) {
                ChatTextField.gI().a(main.GameCanvas.ae);
                main.GameCanvas.ae = 0;
+            } else if (!ChatTextField.gI().b && !main.GameCanvas.menu.a && this.aK == null && (main.GameCanvas.ae == 48 || main.GameCanvas.ae == 10)) {
+               ChatTextField.gI().h = mResources.bp;
+               ChatTextField.gI().a("");
+               main.GameCanvas.ae = 0;
             } else if (!main.GameCanvas.menu.a && !Char.bH) {
                if (main.GameCanvas.keyPressed[10]) {
                   main.GameCanvas.keyPressed[10] = false;

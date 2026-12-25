@@ -14,15 +14,19 @@ public final class ModMenu implements IActionListener {
    }
 
    public static void openMenu() {
+      ModAFK.loadConfigOnce();
       MyVector items = new MyVector("ModMenu");
       items.addElement(new CommandLine("Auto TS: " + onOff(AutoTs.isEnabled()), instance, 1, null));
       items.addElement(new CommandLine("Auto Đánh tại chỗ (AK): " + onOff(AutoTs.autoAttackInPlace), instance, 2, null));
+      items.addElement(new CommandLine("Auto Nhặt đồ: " + onOff(AutoTs.autoPick), instance, 15, null));
       items.addElement(new CommandLine("Auto Login & Về khu: " + onOff(ModAFK.autoLogin), instance, 3, null));
       items.addElement(new CommandLine("Auto Đậu + Đệ + Bang: " + onOff(ModAFK.autoBeanPro), instance, 4, null));
       items.addElement(new CommandLine("Auto Về nhà khi chết: " + onOff(ModAFK.autoRevive), instance, 5, null));
       items.addElement(new CommandLine("Auto Skill Buff: " + onOff(ModAFK.autoBuff), instance, 6, null));
       items.addElement(new CommandLine("Auto Dùng Item 10p: " + onOff(ModAFK.autoItem), instance, 7, null));
       items.addElement(new CommandLine("Auto Hợp Thể: " + onOff(ModAFK.autoFusion), instance, 8, null));
+      items.addElement(new CommandLine("Auto Chat (15s): " + onOff(ModAFK.autoChat), instance, 16, null));
+      items.addElement(new CommandLine("Hiện Info Map/Đệ: " + onOff(ModAFK.showInfoHud), instance, 17, null));
       items.addElement(new CommandLine("Hiện TB Boss: " + onOff(ModBoss.showBoss), instance, 9, null));
       items.addElement(new CommandLine("Dò Boss trong map: " + onOff(ModBoss.autoScanBoss), instance, 10, null));
       items.addElement(new CommandLine("Giảm lag (Xóa nền): " + onOff(lowLag), instance, 11, null));
@@ -46,40 +50,49 @@ public final class ModMenu implements IActionListener {
          break;
       case 3:
          ModAFK.autoLogin = !ModAFK.autoLogin;
+         ModAFK.saveConfig();
          notify("Auto Login & Về khu: " + onOff(ModAFK.autoLogin));
          break;
       case 4:
          ModAFK.autoBeanPro = !ModAFK.autoBeanPro;
+         ModAFK.saveConfig();
          notify("Auto Đậu Pro: " + onOff(ModAFK.autoBeanPro));
          break;
       case 5:
          ModAFK.autoRevive = !ModAFK.autoRevive;
+         ModAFK.saveConfig();
          notify("Auto Về nhà khi chết: " + onOff(ModAFK.autoRevive));
          break;
       case 6:
          ModAFK.autoBuff = !ModAFK.autoBuff;
+         ModAFK.saveConfig();
          notify("Auto Skill Buff: " + onOff(ModAFK.autoBuff));
          break;
       case 7:
          ModAFK.autoItem = !ModAFK.autoItem;
+         ModAFK.saveConfig();
          notify("Auto Dùng Item 10p: " + onOff(ModAFK.autoItem));
          break;
       case 8:
          ModAFK.autoFusion = !ModAFK.autoFusion;
+         ModAFK.saveConfig();
          notify("Auto Hợp Thể: " + onOff(ModAFK.autoFusion));
          break;
       case 9:
          ModBoss.toggleShow();
+         ModAFK.saveConfig();
          break;
       case 10:
          ModBoss.toggleScan();
          break;
       case 11:
          lowLag = !lowLag;
+         ModAFK.saveConfig();
          notify("Giảm lag (Xóa nền): " + onOff(lowLag));
          break;
       case 12:
          ModAFK.antiAfk = !ModAFK.antiAfk;
+         ModAFK.saveConfig();
          notify("Chống AFK: " + onOff(ModAFK.antiAfk));
          break;
       case 13:
@@ -90,6 +103,7 @@ public final class ModMenu implements IActionListener {
       case 14:
          AutoTs.setEnabled(false);
          AutoTs.autoAttackInPlace = false;
+         AutoTs.autoPick = false;
          ModAFK.autoLogin = false;
          ModAFK.autoBeanPro = false;
          ModAFK.autoRevive = false;
@@ -97,8 +111,28 @@ public final class ModMenu implements IActionListener {
          ModAFK.autoItem = false;
          ModAFK.autoFusion = false;
          ModAFK.antiAfk = false;
+         ModAFK.autoChat = false;
          ModBoss.autoScanBoss = false;
+         ModAFK.saveConfig();
          notify("Đã tắt toàn bộ Auto");
+         break;
+      case 15:
+         AutoTs.autoPick = !AutoTs.autoPick;
+         ModAFK.saveConfig();
+         notify("Auto Nhặt đồ: " + onOff(AutoTs.autoPick));
+         break;
+      case 16:
+         if (!ModAFK.autoChat && (ModAFK.autoChatText == null || ModAFK.autoChatText.length() == 0)) {
+            notify("Chưa cài nội dung! Gõ: chat <nội dung>");
+         } else {
+            ModAFK.autoChat = !ModAFK.autoChat;
+            notify("Auto Chat: " + onOff(ModAFK.autoChat));
+         }
+         break;
+      case 17:
+         ModAFK.showInfoHud = !ModAFK.showInfoHud;
+         ModAFK.saveConfig();
+         notify("Info Map/Đệ: " + onOff(ModAFK.showInfoHud));
          break;
       }
    }
@@ -145,33 +179,45 @@ public final class ModMenu implements IActionListener {
          AutoTs.toggleAttackInPlace();
          return true;
       }
-      if (lower.equals("autologin") || lower.equals("/autologin")) {
+      if (lower.equals("nhat") || lower.equals("/nhat")) {
+         AutoTs.autoPick = !AutoTs.autoPick;
+         ModAFK.saveConfig();
+         notify("Auto Nhặt đồ: " + onOff(AutoTs.autoPick));
+         return true;
+      }
+      if (lower.equals("autologin") || lower.equals("/autologin") || lower.equals("al") || lower.equals("/al")) {
          ModAFK.autoLogin = !ModAFK.autoLogin;
+         ModAFK.saveConfig();
          notify("Auto Login & Về khu: " + onOff(ModAFK.autoLogin));
          return true;
       }
       if (lower.equals("dau") || lower.equals("/dau")) {
          ModAFK.autoBeanPro = !ModAFK.autoBeanPro;
+         ModAFK.saveConfig();
          notify("Auto Đậu Pro: " + onOff(ModAFK.autoBeanPro));
          return true;
       }
       if (lower.equals("hs") || lower.equals("/hs")) {
          ModAFK.autoRevive = !ModAFK.autoRevive;
+         ModAFK.saveConfig();
          notify("Auto Về nhà khi chết: " + onOff(ModAFK.autoRevive));
          return true;
       }
       if (lower.equals("buff") || lower.equals("/buff")) {
          ModAFK.autoBuff = !ModAFK.autoBuff;
+         ModAFK.saveConfig();
          notify("Auto Skill Buff: " + onOff(ModAFK.autoBuff));
          return true;
       }
       if (lower.equals("item") || lower.equals("/item")) {
          ModAFK.autoItem = !ModAFK.autoItem;
+         ModAFK.saveConfig();
          notify("Auto Dùng Item 10p: " + onOff(ModAFK.autoItem));
          return true;
       }
       if (lower.equals("ht") || lower.equals("/ht")) {
          ModAFK.autoFusion = !ModAFK.autoFusion;
+         ModAFK.saveConfig();
          notify("Auto Hợp Thể: " + onOff(ModAFK.autoFusion));
          return true;
       }
@@ -181,8 +227,27 @@ public final class ModMenu implements IActionListener {
          }
          return true;
       }
+      if (lower.equals("info") || lower.equals("/info") || lower.equals("pet") || lower.equals("/pet")) {
+         ModAFK.showInfoHud = !ModAFK.showInfoHud;
+         ModAFK.saveConfig();
+         notify("Info Map/Đệ: " + onOff(ModAFK.showInfoHud));
+         return true;
+      }
+      if (lower.equals("chat off") || lower.equals("/chat off")) {
+         ModAFK.autoChat = false;
+         notify("Auto Chat: TẮT");
+         return true;
+      }
+      if (lower.startsWith("chat ") && cmd.length() > 5) {
+         ModAFK.autoChatText = cmd.substring(5).trim();
+         ModAFK.autoChat = true;
+         ModAFK.saveConfig();
+         notify("Auto Chat: BẬT (" + ModAFK.autoChatText + ")");
+         return true;
+      }
       if (lower.equals("boss") || lower.equals("/boss")) {
          ModBoss.toggleShow();
+         ModAFK.saveConfig();
          return true;
       }
       if (lower.equals("doboss") || lower.equals("/doboss")) {
@@ -191,11 +256,13 @@ public final class ModMenu implements IActionListener {
       }
       if (lower.equals("xbg") || lower.equals("/xbg")) {
          lowLag = !lowLag;
+         ModAFK.saveConfig();
          notify("Giảm lag (Xóa nền): " + onOff(lowLag));
          return true;
       }
       if (lower.equals("afk") || lower.equals("/afk")) {
          ModAFK.antiAfk = !ModAFK.antiAfk;
+         ModAFK.saveConfig();
          notify("Chống AFK: " + onOff(ModAFK.antiAfk));
          return true;
       }
@@ -210,7 +277,7 @@ public final class ModMenu implements IActionListener {
          return true;
       }
       if (lower.equals("help") || lower.equals("/help")) {
-         notify("Lệnh: mod, ts, ts mob <id>, ak, autologin, dau, hs, buff, item, ht, boss, doboss, k <khu>, xbg, afk");
+         notify("Lệnh: mod, ts, ak, nhat, al, dau, hs, buff, item, ht, info, chat <nd>, boss, doboss, k <khu>, xbg, afk");
          return true;
       }
 
@@ -225,6 +292,7 @@ public final class ModMenu implements IActionListener {
 
    public static void paint(mGraphics g) {
       AutoTs.paint(g);
+      ModAFK.paintInfoHud(g);
       ModBoss.paint(g);
    }
 }

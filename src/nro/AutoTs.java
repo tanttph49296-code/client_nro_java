@@ -3,6 +3,7 @@ package nro;
 public final class AutoTs {
    private static boolean enabled;
    public static boolean autoAttackInPlace = false;
+   public static boolean autoPick = false;
    public static int targetMobTemplateId = -1;
    private static long nextSkill;
    private static long nextBean;
@@ -56,15 +57,32 @@ public final class AutoTs {
    }
 
    public static void update() {
-      if ((!enabled && !autoAttackInPlace) || paused()) {
+      if ((!enabled && !autoAttackInPlace && !autoPick) || paused()) {
          return;
       }
 
       Char me = Char.myCharz();
       long now = System.currentTimeMillis();
 
+      if ((enabled || autoPick) && now >= nextPick) {
+         ItemMap item = nearestItem(me);
+         if (item != null) {
+            pickItem(me, item);
+            nextPick = now + 350L;
+            if (enabled) {
+               return;
+            }
+         } else {
+            nextPick = now + 250L;
+         }
+      }
+
       if (autoAttackInPlace && !enabled) {
          updateAttackInPlace(me, now);
+         return;
+      }
+
+      if (!enabled) {
          return;
       }
 
@@ -77,17 +95,6 @@ public final class AutoTs {
          }
 
          return;
-      }
-
-      if (now >= nextPick) {
-         ItemMap item = nearestItem(me);
-         if (item != null) {
-            pickItem(me, item);
-            nextPick = now + 350L;
-            return;
-         }
-
-         nextPick = now + 250L;
       }
 
       if (target == null || !alive(target) || (targetMobTemplateId >= 0 && target.C != targetMobTemplateId)) {
@@ -190,6 +197,9 @@ public final class AutoTs {
          sb.append("AK");
       }
 
+      if (autoPick) {
+         appendTag(sb, "Nhặt");
+      }
       if (ModAFK.autoLogin) {
          appendTag(sb, "AL");
       }
@@ -207,6 +217,9 @@ public final class AutoTs {
       }
       if (ModAFK.autoFusion) {
          appendTag(sb, "HT");
+      }
+      if (ModAFK.autoChat) {
+         appendTag(sb, "Chat");
       }
       if (ModMenu.lowLag) {
          appendTag(sb, "XBG");
@@ -234,6 +247,7 @@ public final class AutoTs {
       return me == null
          || Char.isLoadingMap
          || InfoDlg.b
+         || ChatTextField.gI().b
          || ChatPopup.currChatPopup != null
          || me.statusMe == 14
          || me.statusMe == 5

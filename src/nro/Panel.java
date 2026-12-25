@@ -6260,11 +6260,19 @@ public final class Panel implements IActionListener, IChatable {
    private void ag() {
       ResLog.c("selected doFireTool trong Panel:" + this.aj);
       if (this.aj >= 0) {
+         boolean hasModBtn = F != null && F.length > 0 && "Chức năng Mod".equals(F[0]);
+         if (hasModBtn && this.aj == 0) {
+            this.A();
+            ModMenu.openMenu();
+            return;
+         }
+
          if (SoundMn.a && this.aj == F.length - 1) {
             Service.gI().w();
          } else {
+            int varIdx = hasModBtn ? this.aj - 1 : this.aj;
             if (!Char.myCharz().havePet) {
-               switch(this.aj) {
+               switch(varIdx) {
                case 0:
                   this.af();
                   return;
@@ -6330,7 +6338,7 @@ public final class Panel implements IActionListener, IChatable {
                   return;
                }
             } else {
-               switch(this.aj) {
+               switch(varIdx) {
                case 0:
                   this.af();
                   return;

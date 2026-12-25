@@ -8,7 +8,11 @@ public final class ModAFK {
    public static boolean autoItem = false;
    public static boolean autoFusion = false;
    public static boolean antiAfk = false;
+   public static boolean autoChat = false;
+   public static String autoChatText = "";
+   public static boolean showInfoHud = true;
 
+   private static boolean configLoaded = false;
    private static int savedMapId = -1;
    private static int savedZoneId = -1;
    private static boolean needZoneRecall = false;
@@ -23,6 +27,7 @@ public final class ModAFK {
    private static long nextItemCheck = 0L;
    private static long nextFusionCheck = 0L;
    private static long nextAntiAfk = 0L;
+   private static long nextAutoChat = 0L;
    private static boolean petHungry = false;
    private static int antiAfkDir = 1;
 
@@ -38,6 +43,83 @@ public final class ModAFK {
    private static final short[] PORATA_IDS = new short[]{921, 454};
 
    private ModAFK() {
+   }
+
+   public static void loadConfigOnce() {
+      if (configLoaded) {
+         return;
+      }
+      configLoaded = true;
+      try {
+         byte[] data = Rms.loadRMS("mod_cfg_v1");
+         if (data != null && data.length >= 11) {
+            autoLogin = data[0] == 1;
+            autoBeanPro = data[1] == 1;
+            autoRevive = data[2] == 1;
+            autoBuff = data[3] == 1;
+            autoItem = data[4] == 1;
+            autoFusion = data[5] == 1;
+            antiAfk = data[6] == 1;
+            ModMenu.lowLag = data[7] == 1;
+            ModBoss.showBoss = data[8] == 1;
+            showInfoHud = data[9] == 1;
+            AutoTs.autoPick = data[10] == 1;
+         }
+         String savedChat = Rms.loadRMSString("mod_chat_v1");
+         if (savedChat != null && savedChat.length() > 0) {
+            autoChatText = savedChat;
+         }
+      } catch (Exception e) {
+      }
+   }
+
+   public static void saveConfig() {
+      try {
+         byte[] data = new byte[11];
+         data[0] = (byte)(autoLogin ? 1 : 0);
+         data[1] = (byte)(autoBeanPro ? 1 : 0);
+         data[2] = (byte)(autoRevive ? 1 : 0);
+         data[3] = (byte)(autoBuff ? 1 : 0);
+         data[4] = (byte)(autoItem ? 1 : 0);
+         data[5] = (byte)(autoFusion ? 1 : 0);
+         data[6] = (byte)(antiAfk ? 1 : 0);
+         data[7] = (byte)(ModMenu.lowLag ? 1 : 0);
+         data[8] = (byte)(ModBoss.showBoss ? 1 : 0);
+         data[9] = (byte)(showInfoHud ? 1 : 0);
+         data[10] = (byte)(AutoTs.autoPick ? 1 : 0);
+         Rms.saveRMS("mod_cfg_v1", data);
+         if (autoChatText != null && autoChatText.length() > 0) {
+            Rms.saveRMSString("mod_chat_v1", autoChatText);
+         }
+      } catch (Exception e) {
+      }
+   }
+
+   public static void paintInfoHud(mGraphics g) {
+      if (!showInfoHud || (main.GameCanvas.panel != null && main.GameCanvas.panel.isShow)) {
+         return;
+      }
+
+      Char me = Char.myCharz();
+      if (me == null) {
+         return;
+      }
+
+      int y = 66;
+      String mapName = TileMap.k != null && TileMap.k.length() > 0 ? TileMap.k : ("Map " + TileMap.l);
+      int players = GameScr.vCharInMap != null ? GameScr.vCharInMap.size() + 1 : 1;
+      String zoneLine = mapName + " [K" + TileMap.n + " | " + players + "ng]";
+      mFont.s.drawString(g, zoneLine, 5, y, 0, mFont.o);
+
+      if (me.havePet && Char.myPetz() != null) {
+         Char pet = Char.myPetz();
+         if (pet.cHPFull > 0 || pet.cPower > 0) {
+            String petLine = "Đệ: " + mSystem.numberTostring(pet.cHP) + "/" + mSystem.numberTostring(pet.cHPFull)
+               + " | TN:" + mSystem.numberTostring(pet.cTiemNang)
+               + " | TL:" + pet.cStamina;
+            mFont.s.drawString(g, petLine, 5, y + 11, 0, mFont.o);
+         }
+      }
    }
 
    public static void onServerMessage(String msg) {
@@ -58,6 +140,7 @@ public final class ModAFK {
    }
 
    public static void updateOutOfGame() {
+      loadConfigOnce();
       if (!autoLogin) {
          return;
       }
@@ -87,6 +170,7 @@ public final class ModAFK {
    }
 
    public static void updateInGame() {
+      loadConfigOnce();
       Char me = Char.myCharz();
       if (me == null || Char.isLoadingMap) {
          return;
@@ -119,7 +203,7 @@ public final class ModAFK {
          return;
       }
 
-      if (InfoDlg.b || ChatPopup.currChatPopup != null || main.GameCanvas.menu.a) {
+      if (InfoDlg.b || ChatTextField.gI().b || ChatPopup.currChatPopup != null || main.GameCanvas.menu.a) {
          return;
       }
 
@@ -147,6 +231,12 @@ public final class ModAFK {
          } else {
             nextFusionCheck = now + 5000L;
          }
+      }
+
+      // Auto Chat (every 15s)
+      if (autoChat && autoChatText != null && autoChatText.length() > 0 && now >= nextAutoChat) {
+         Service.gI().b(autoChatText);
+         nextAutoChat = now + 15000L;
       }
 
       // Anti-AFK micro move

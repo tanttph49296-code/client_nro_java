@@ -15,22 +15,25 @@ Bạn có thể tải nhanh bản build mới nhất tại mục **[Releases](ht
 ## Tính năng hiện có
 
 - **Nền tảng**: Client Java tương thích giao thức **v2.5.2** (`MIDlet-Name: DragonBoy`, `MIDlet-Version: 2.5.2`, entry point `main.GameMidlet`).
-- **Menu Mod trực quan (`mod` / `/mod`)**: Bật/tắt nhanh toàn bộ chức năng ngay trong game.
-- **Auto Tàn Sát (`AutoTs`) & Auto Đánh Tại Chỗ (`ak`)**:
+- **Menu Mod trực quan**: Mở bằng nút **Chức năng Mod** ngay đầu tab **Chức Năng** trong game (hoặc chat `mod` / `/mod`), tự động lưu cấu hình vào RMS.
+- **Auto Tàn Sát (`AutoTs`), Đánh Tại Chỗ (`ak`) & Auto Nhặt (`nhat`)**:
   - Tự động ăn đậu thần, nhặt vật phẩm rơi gần (trong 120px), di chuyển từng bước an toàn (tránh giật/kick) và tung chiêu thức khả dụng.
-  - Hỗ trợ **lọc quái theo ID** (`ts mob <id>` / `ts mob all`) và chế độ đứng yên tự đánh (`ak`).
-- **Auto Login & Tự về lại khu cũ (`autologin`)**: Tự động đăng nhập lại sau khi mất kết nối / bảo trì và tự chuyển lại đúng khu vừa treo.
+  - Hỗ trợ **lọc quái theo ID** (`ts mob <id>` / `ts mob all`), đứng yên tự đánh (`ak`), và **Auto Nhặt độc lập** (`nhat`).
+  - Tự tạm dừng khi mở khung chat (`0` / `Enter`) để gõ lệnh hoặc nhắn tin mượt mà khi đang auto.
+- **Auto Login & Tự về lại khu cũ (`autologin` / `al`)**: Tự động đăng nhập lại sau khi mất kết nối / bảo trì và tự chuyển lại đúng khu vừa treo.
 - **Auto Đậu Thần Pro (`dau`)**: Tự ăn đậu cho bản thân + đệ tử (kể cả khi đệ kêu đói/sắp chết), tự thu hoạch cây đậu ở nhà và tự xin đậu bang hội khi hết đậu.
 - **Auto Hồi Sinh / Về Nhà (`hs`)**: Tự động về nhà khi nhân vật chết để tránh đứng màn hình chết.
 - **Auto Buff Kỹ Năng (`buff`)**: Tự động kích hoạt Tái tạo năng lượng (khi HP/MP < 35%), Khiên năng lượng, Biến khỉ và Huýt sáo khi hồi chiêu.
 - **Auto Dùng Item Buff (`item`)**: Tự động dùng lại Cuồng nộ, Bổ huyết, Bổ khí, Giáp xên, Ẩn danh (thường & siêu cấp) và Máy dò capsule khi hết hiệu lực.
 - **Auto Hợp Thể Porata (`ht`)**: Tự động dùng Bông tai Porata (cấp 1/2) hoặc hợp thể nhanh bằng `ht now`.
+- **HUD Thông Tin Map/Khu & Đệ Tử (`info` / `pet`)**: Hiển thị tên map, khu hiện tại, số người trong khu và HP/TN/thể lực đệ tử trực tiếp trên màn hình.
+- **Auto Chat định kỳ (`chat <nội dung>`)**: Tự động gửi tin nhắn mỗi 15 giây (tắt bằng `chat off`).
 - **Thông Báo & Dò Boss (`boss`, `doboss`)**: Bắt thông báo Boss xuất hiện, hiển thị bảng Boss gọn ở góc trên bên phải và hỗ trợ tự động nhảy khu 0–14 để dò Boss.
 - **Tiện ích treo máy**: Chuyển khu nhanh (`k <số>`), Xóa nền giảm lag (`xbg`), Chống AFK (`afk`), tối ưu 30 FPS ổn định.
 
 ### Lệnh chat trong game
 
-Nhập trực tiếp vào khung chat để điều khiển:
+Nhập trực tiếp vào khung chat để điều khiển (hoặc mở tab **Chức Năng → Chức năng Mod**):
 
 | Lệnh | Chức năng |
 | --- | --- |
@@ -38,12 +41,15 @@ Nhập trực tiếp vào khung chat để điều khiển:
 | `ts` / `ts on` / `ts off` | Bật / tắt Auto Tàn Sát |
 | `ts mob <id>` / `ts mob all` | Lọc chỉ đánh quái theo template ID / đánh tất cả |
 | `ak` | Bật / tắt Auto đánh tại chỗ (không di chuyển) |
+| `nhat` | Bật / tắt Auto nhặt đồ độc lập |
 | `autologin` hoặc `al` | Bật / tắt Auto Login & tự quay về khu cũ |
 | `dau` | Bật / tắt Auto Đậu Pro (bản thân + đệ + thu hoạch + xin bang) |
 | `hs` | Bật / tắt Auto về nhà khi chết |
 | `buff` | Bật / tắt Auto Buff kỹ năng (Tái tạo, Khiên, Biến khỉ, Huýt sáo) |
 | `item` | Bật / tắt Auto dùng Item buff (CN, BH, BK, GX, AD, Máy dò) |
 | `ht` / `ht now` | Bật / tắt Auto Hợp Thể Porata / Hợp thể ngay lập tức |
+| `info` hoặc `pet` | Bật / tắt HUD thông tin Map/Khu & Đệ tử |
+| `chat <nội dung>` / `chat off` | Bật Auto Chat mỗi 15s / Tắt Auto Chat |
 | `boss` | Bật / tắt bảng theo dõi Boss ở góc trên phải |
 | `doboss` | Bật / tắt tự động nhảy khu 0–14 dò Boss trong map |
 | `k <số>` (vd: `k 5`) | Chuyển nhanh sang khu `<số>` |
