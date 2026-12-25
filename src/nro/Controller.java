@@ -3720,6 +3720,13 @@ public final class Controller implements IMessageHandler {
                             }
                         }
                         break label5961;
+                    case 12:
+                        if (msg.reader().readByte() == 0) {
+                            this.b(msg.reader(), true);
+                        }
+                        LoginScr.h = false;
+                        main.GameCanvas.endDlg();
+                        return;
                     default:
                         return;
                 }
@@ -5292,12 +5299,12 @@ public final class Controller implements IMessageHandler {
 
     private void b(DataInputStream var1, boolean var2) {
         try {
-            var1.mark(100000);
+            var1.mark(1000000);
             GameScr.an = var1.readByte();
             byte var3;
             byte[] var8;
             if ((var3 = var1.readByte()) == 0) {
-                GameScr.gI().iOptionTemplates = new ItemOptionTemplate[var1.readUnsignedByte()];
+                GameScr.gI().iOptionTemplates = new ItemOptionTemplate[var1.readShort()];
 
                 for (int var7 = 0; var7 < GameScr.gI().iOptionTemplates.length; ++var7) {
                     GameScr.gI().iOptionTemplates[var7] = new ItemOptionTemplate();

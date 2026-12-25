@@ -27,7 +27,7 @@ final class MessageCollector implements Runnable {
                byte[] var11;
                Message var14;
                Session_ME2 var10000;
-               if (var2 != -32 && var2 != -66 && var2 != 11 && var2 != -67 && var2 != -74 && var2 != -87 && var2 != 66) {
+               if (var2 != -32 && var2 != -66 && var2 != 11 && var2 != 12 && var2 != -67 && var2 != -74 && var2 != -87 && var2 != 66) {
                   if (this.a.j) {
                      byte var12 = this.a.a.readByte();
                      byte var13 = this.a.a.readByte();
@@ -135,13 +135,11 @@ final class MessageCollector implements Runnable {
       }
 
       this.a.j = true;
-      GameMidlet.c = var1.reader().readUTF();
-      GameMidlet.d = var1.reader().readInt();
-      GameMidlet.g = var1.reader().readByte() != 0;
-      System.out.println("is connectt 2= " + GameMidlet.g);
-      if (this.a.c && GameMidlet.g) {
-         main.GameCanvas.c();
-      }
-
+      var1.reader().readUTF();
+      var1.reader().readInt();
+      var1.reader().readByte();
+      GameMidlet.c = null;
+      GameMidlet.d = 0;
+      GameMidlet.g = false;
    }
 }
