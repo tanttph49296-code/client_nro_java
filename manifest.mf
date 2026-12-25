@@ -1,3 +1,7 @@
 Manifest-Version: 1.0
-X-COMMENT: Main-Class will be added automatically by build
-
+MIDlet-Vendor: Team
+MIDlet-Version: 2.3.7
+MIDlet-1: DragonBoy,/icon.png,main.GameMidlet
+MicroEdition-Configuration: CLDC-1.1
+MIDlet-Name: DragonBoy
+MicroEdition-Profile: MIDP-2.0
